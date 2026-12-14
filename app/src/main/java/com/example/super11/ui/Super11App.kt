@@ -112,7 +112,7 @@ private fun Super11Home(preferences: GamePreferences, onLock: () -> Unit) {
     }
 
     LaunchedEffect(Unit) {
-        if (preferences.shouldRefreshHistory()) refreshHistory()
+        refreshHistory()
     }
 
     fun saveCombination(combination: SavedCombination) {

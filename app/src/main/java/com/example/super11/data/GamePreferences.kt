@@ -64,13 +64,7 @@ class GamePreferences(context: Context) {
         }
         values.edit()
             .putString(KEY_HISTORY, array.toString())
-            .putLong(KEY_HISTORY_UPDATED, System.currentTimeMillis())
             .apply()
-    }
-
-    fun shouldRefreshHistory(): Boolean {
-        val updatedAt = values.getLong(KEY_HISTORY_UPDATED, 0L)
-        return loadHistory().isEmpty() || System.currentTimeMillis() - updatedAt > HISTORY_REFRESH_INTERVAL
     }
 
     fun loadSavedCombinations(): List<SavedCombination> {
@@ -125,10 +119,8 @@ class GamePreferences(context: Context) {
         const val KEY_PIN_SALT = "pin_salt"
         const val KEY_PIN_HASH = "pin_hash"
         const val KEY_HISTORY = "official_history"
-        const val KEY_HISTORY_UPDATED = "history_updated_at"
         const val KEY_SAVED = "saved_combinations"
         const val PIN_ITERATIONS = 120_000
         const val PIN_KEY_BITS = 256
-        const val HISTORY_REFRESH_INTERVAL = 6 * 60 * 60 * 1000L
     }
 }

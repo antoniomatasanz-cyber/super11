@@ -12,7 +12,7 @@ Aplicación Android de práctica para generar y guardar combinaciones de Super 1
 - Combinaciones guardadas localmente.
 - Icono y tema propios de Super 11.
 
-El historial se obtiene de JuegosONCE y queda almacenado en el dispositivo para consultarlo sin conexión. Las frecuencias describen resultados pasados y no predicen sorteos futuros.
+Al abrir la app se consulta el archivo oficial de JuegosONCE; los resultados nuevos y sus fechas se guardan en el dispositivo para consultarlos sin conexión. Si no hay internet, se conserva la última copia disponible. Las frecuencias describen resultados pasados y no predicen sorteos futuros.
 
 ## Abrir y compilar
 
