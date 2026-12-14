@@ -44,7 +44,7 @@ internal fun HistoryScreen(
                     PageHeading(
                         eyebrow = "Archivo oficial",
                         title = "Historial",
-                        subtitle = "Últimos tres meses · las bolas se colorean según su frecuencia."
+                        subtitle = "Últimos 7 días · color según frecuencias de los últimos tres meses."
                     )
                 }
                 TextButton(onClick = onRefresh, enabled = !refreshing) {
@@ -142,7 +142,7 @@ private fun EmptyHistory(refreshing: Boolean, onRefresh: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text(if (refreshing) "Cargando sorteos…" else "Aún no hay sorteos guardados", color = Ink, fontWeight = FontWeight.Bold)
+            Text(if (refreshing) "Cargando sorteos…" else "Aún no hay sorteos de los últimos 7 días", color = Ink, fontWeight = FontWeight.Bold)
             Text(
                 "Conéctate a internet para cargar el historial oficial. La próxima actualización quedará guardada en el móvil.",
                 color = Muted,

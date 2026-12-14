@@ -77,6 +77,10 @@ private fun Super11Home(preferences: GamePreferences, onLock: () -> Unit) {
     var refreshing by remember { mutableStateOf(false) }
     var historyStatus by remember { mutableStateOf<String?>(null) }
     val statistics = remember(history) { calculateStatistics(history) }
+    val recentDraws = remember(history) {
+        val recentDays = recentDrawDayKeys()
+        history.filter { it.id.substringBeforeLast("-") in recentDays }
+    }
     val scope = rememberCoroutineScope()
 
     suspend fun refreshHistory() {
@@ -92,7 +96,10 @@ private fun Super11Home(preferences: GamePreferences, onLock: () -> Unit) {
                     .sortedByDescending { it.id }
                 history = updated
                 preferences.saveHistory(updated)
-                historyStatus = "Historial actualizado · ${updated.size} sorteos"
+                val recentDrawCount = updated.count {
+                    it.id.substringBeforeLast("-") in recentDrawDayKeys()
+                }
+                historyStatus = "Historial actualizado · $recentDrawCount sorteos en los últimos 7 días"
             } else {
                 historyStatus = if (history.isEmpty()) {
                     "No se pudo cargar el archivo. Comprueba la conexión e inténtalo de nuevo."
@@ -179,7 +186,7 @@ private fun Super11Home(preferences: GamePreferences, onLock: () -> Unit) {
                             onLock = onLock
                         )
                         HomeTab.HISTORY -> HistoryScreen(
-                            draws = history,
+                            draws = recentDraws,
                             statistics = statistics,
                             refreshing = refreshing,
                             statusMessage = historyStatus,
@@ -205,5 +212,15 @@ private fun recentMonthKeys(): Set<String> {
         val month = calendar.clone() as Calendar
         month.add(Calendar.MONTH, -offset)
         format.format(month.time)
+    }.toSet()
+}
+
+private fun recentDrawDayKeys(): Set<String> {
+    val calendar = Calendar.getInstance()
+    val format = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT)
+    return (0 until 7).map { offset ->
+        val day = calendar.clone() as Calendar
+        day.add(Calendar.DAY_OF_YEAR, -offset)
+        format.format(day.time)
     }.toSet()
 }

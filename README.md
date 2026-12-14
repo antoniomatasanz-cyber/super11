@@ -7,7 +7,7 @@ Aplicación Android de práctica para generar y guardar combinaciones de Super 1
 - PIN de cuatro cifras elegido en el primer inicio y solicitado al abrir la app.
 - Generador aleatorio, de bolas calientes, frías y mixto.
 - Combinaciones de 5 a 11 números, con importes de simulación de 1, 2, 3, 4, 5 o 10 €.
-- Historial oficial reciente de JuegosONCE, con bolas coloreadas por frecuencia.
+- Historial oficial de los últimos 7 días, con bolas coloreadas según las frecuencias de los últimos tres meses.
 - Estadísticas Top 25 calientes y Top 25 frías, organizadas en columnas de cinco.
 - Combinaciones guardadas localmente.
 - Icono y tema propios de Super 11.
