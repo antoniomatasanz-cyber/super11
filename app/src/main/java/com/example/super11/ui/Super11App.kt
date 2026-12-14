@@ -1,7 +1,5 @@
 package com.example.super11.ui
 
-import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -171,34 +169,27 @@ private fun Super11Home(preferences: GamePreferences, onLock: () -> Unit) {
         }
     ) { insets ->
         Box(modifier = Modifier.fillMaxSize().padding(insets)) {
-            Crossfade(
-                targetState = tab,
-                modifier = Modifier.fillMaxSize(),
-                animationSpec = tween(durationMillis = 180),
-                label = "home-tabs"
-            ) { visibleTab ->
-                stateHolder.SaveableStateProvider(visibleTab.name) {
-                    when (visibleTab) {
-                        HomeTab.GENERATE -> GeneratorScreen(
-                            statistics = statistics,
-                            onSave = ::saveCombination,
-                            savedIds = savedIds,
-                            onLock = onLock
-                        )
-                        HomeTab.HISTORY -> HistoryScreen(
-                            draws = recentDraws,
-                            statistics = statistics,
-                            refreshing = refreshing,
-                            statusMessage = historyStatus,
-                            onRefresh = { scope.launch { refreshHistory() } }
-                        )
-                        HomeTab.STATISTICS -> StatisticsScreen(statistics)
-                        HomeTab.SAVED -> SavedScreen(
-                            combinations = saved,
-                            statistics = statistics,
-                            onDelete = ::removeCombination
-                        )
-                    }
+            stateHolder.SaveableStateProvider(tab.name) {
+                when (tab) {
+                    HomeTab.GENERATE -> GeneratorScreen(
+                        statistics = statistics,
+                        onSave = ::saveCombination,
+                        savedIds = savedIds,
+                        onLock = onLock
+                    )
+                    HomeTab.HISTORY -> HistoryScreen(
+                        draws = recentDraws,
+                        statistics = statistics,
+                        refreshing = refreshing,
+                        statusMessage = historyStatus,
+                        onRefresh = { scope.launch { refreshHistory() } }
+                    )
+                    HomeTab.STATISTICS -> StatisticsScreen(statistics)
+                    HomeTab.SAVED -> SavedScreen(
+                        combinations = saved,
+                        statistics = statistics,
+                        onDelete = ::removeCombination
+                    )
                 }
             }
         }

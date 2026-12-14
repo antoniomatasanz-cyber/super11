@@ -14,6 +14,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -37,7 +38,7 @@ internal fun SavedScreen(
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 18.dp, vertical = 18.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        item {
+        item(key = "saved_header", contentType = "header") {
             PageHeading(
                 eyebrow = "Tu colección",
                 title = "Guardadas",
@@ -46,7 +47,7 @@ internal fun SavedScreen(
         }
 
         if (combinations.isEmpty()) {
-            item {
+            item(key = "saved_empty", contentType = "empty") {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(22.dp),
@@ -68,7 +69,11 @@ internal fun SavedScreen(
                 }
             }
         } else {
-            items(combinations, key = { it.id }) { combination ->
+            items(
+                items = combinations,
+                key = { it.id },
+                contentType = { "saved_combination" }
+            ) { combination ->
                 SavedCombinationCard(
                     combination = combination,
                     statistics = statistics,
@@ -76,7 +81,7 @@ internal fun SavedScreen(
                 )
             }
         }
-        item {
+        item(key = "saved_footer", contentType = "footer") {
             Text(
                 "Las combinaciones guardadas se quedan en este dispositivo.",
                 color = Muted,
@@ -93,8 +98,10 @@ private fun SavedCombinationCard(
     statistics: NumberStatistics,
     onDelete: () -> Unit
 ) {
-    val date = SimpleDateFormat("d MMM · HH:mm", Locale.forLanguageTag("es-ES"))
-        .format(Date(combination.createdAtMillis))
+    val date = remember(combination.createdAtMillis) {
+        SimpleDateFormat("d MMM · HH:mm", Locale.forLanguageTag("es-ES"))
+            .format(Date(combination.createdAtMillis))
+    }
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(22.dp),

@@ -38,7 +38,7 @@ internal fun HistoryScreen(
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 18.dp, vertical = 18.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        item {
+        item(key = "history_header", contentType = "header") {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
                     PageHeading(
@@ -52,9 +52,9 @@ internal fun HistoryScreen(
                 }
             }
         }
-        item { BallLegend(statistics) }
+        item(key = "history_legend", contentType = "legend") { BallLegend(statistics) }
         if (refreshing) {
-            item {
+            item(key = "history_refresh", contentType = "progress") {
                 LinearProgressIndicator(
                     modifier = Modifier.fillMaxWidth(),
                     color = Forest,
@@ -63,16 +63,24 @@ internal fun HistoryScreen(
             }
         }
         if (statusMessage != null) {
-            item { Text(statusMessage, color = Muted, fontSize = 12.sp) }
+            item(key = "history_status", contentType = "status") {
+                Text(statusMessage, color = Muted, fontSize = 12.sp)
+            }
         }
         if (draws.isEmpty()) {
-            item { EmptyHistory(refreshing = refreshing, onRefresh = onRefresh) }
+            item(key = "history_empty", contentType = "empty") {
+                EmptyHistory(refreshing = refreshing, onRefresh = onRefresh)
+            }
         } else {
-            items(draws, key = { it.id }) { draw ->
+            items(
+                items = draws,
+                key = { it.id },
+                contentType = { "draw" }
+            ) { draw ->
                 DrawCard(draw = draw, statistics = statistics)
             }
         }
-        item {
+        item(key = "history_source", contentType = "footer") {
             Text(
                 "Fuente: JuegosONCE · el color resume frecuencias recientes, no predice resultados.",
                 modifier = Modifier.padding(vertical = 8.dp),

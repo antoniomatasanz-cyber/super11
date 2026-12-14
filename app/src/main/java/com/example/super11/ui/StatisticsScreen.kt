@@ -28,14 +28,14 @@ internal fun StatisticsScreen(statistics: NumberStatistics) {
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 18.dp, vertical = 18.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        item {
+        item(key = "statistics_header", contentType = "header") {
             PageHeading(
                 eyebrow = "Frecuencia reciente",
                 title = "Estadísticas",
                 subtitle = "Frecuencia de las bolas en los sorteos cargados de los últimos tres meses."
             )
         }
-        item {
+        item(key = "statistics_summary", contentType = "summary") {
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
@@ -55,7 +55,7 @@ internal fun StatisticsScreen(statistics: NumberStatistics) {
             }
         }
         if (statistics.totalDraws == 0) {
-            item {
+            item(key = "statistics_empty", contentType = "empty") {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(20.dp),
@@ -71,7 +71,7 @@ internal fun StatisticsScreen(statistics: NumberStatistics) {
                 }
             }
         } else {
-            item {
+            item(key = "statistics_hot", contentType = "ranking") {
                 RankingCard(
                     title = "Top 25 calientes",
                     subtitle = "Las que más han salido",
@@ -80,7 +80,7 @@ internal fun StatisticsScreen(statistics: NumberStatistics) {
                     color = HotColor
                 )
             }
-            item {
+            item(key = "statistics_cold", contentType = "ranking") {
                 RankingCard(
                     title = "Top 25 frías",
                     subtitle = "Las que menos han salido",
@@ -90,7 +90,7 @@ internal fun StatisticsScreen(statistics: NumberStatistics) {
                 )
             }
         }
-        item {
+        item(key = "statistics_disclaimer", contentType = "footer") {
             Text(
                 "Las frecuencias describen sorteos pasados. Cada sorteo es independiente y estos datos no anticipan el resultado siguiente.",
                 modifier = Modifier.padding(vertical = 6.dp),
