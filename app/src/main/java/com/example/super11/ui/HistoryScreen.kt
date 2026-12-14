@@ -1,0 +1,157 @@
+package com.example.super11.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.super11.data.DrawResult
+import com.example.super11.data.NumberStatistics
+
+@Composable
+internal fun HistoryScreen(
+    draws: List<DrawResult>,
+    statistics: NumberStatistics,
+    refreshing: Boolean,
+    statusMessage: String?,
+    onRefresh: () -> Unit
+) {
+    LazyColumn(
+        modifier = Modifier.fillMaxWidth(),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 18.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    PageHeading(
+                        eyebrow = "Archivo oficial",
+                        title = "Historial",
+                        subtitle = "Últimos tres meses · las bolas se colorean según su frecuencia."
+                    )
+                }
+                TextButton(onClick = onRefresh, enabled = !refreshing) {
+                    Text("↻", color = Forest, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+        item { BallLegend(statistics) }
+        if (refreshing) {
+            item {
+                LinearProgressIndicator(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = Forest,
+                    trackColor = Color(0xFFDCE6DD)
+                )
+            }
+        }
+        if (statusMessage != null) {
+            item { Text(statusMessage, color = Muted, fontSize = 12.sp) }
+        }
+        if (draws.isEmpty()) {
+            item { EmptyHistory(refreshing = refreshing, onRefresh = onRefresh) }
+        } else {
+            items(draws, key = { it.id }) { draw ->
+                DrawCard(draw = draw, statistics = statistics)
+            }
+        }
+        item {
+            Text(
+                "Fuente: JuegosONCE · el color resume frecuencias recientes, no predice resultados.",
+                modifier = Modifier.padding(vertical = 8.dp),
+                color = Muted,
+                fontSize = 11.sp,
+                lineHeight = 16.sp
+            )
+        }
+    }
+}
+
+@Composable
+private fun DrawCard(draw: DrawResult, statistics: NumberStatistics) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(draw.dateLabel, color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text("Sorteo ${draw.drawNumber}", color = Muted, fontSize = 11.sp)
+                }
+                Surface(shape = RoundedCornerShape(50), color = Color(0xFFF0F4EF)) {
+                    Text(
+                        "${draw.numbers.size} bolas",
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        color = Forest,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+
+            draw.numbers.chunked(10).forEach { rowNumbers ->
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    rowNumbers.forEach { number ->
+                        val ballColor = colorForNumber(number, statistics)
+                        NumberBall(
+                            number = number,
+                            fill = ballColor,
+                            textColor = if (ballColor == NeutralBall) Ink else Color.White,
+                            size = 27.dp,
+                            textSize = 10
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EmptyHistory(refreshing: Boolean, onRefresh: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text(if (refreshing) "Cargando sorteos…" else "Aún no hay sorteos guardados", color = Ink, fontWeight = FontWeight.Bold)
+            Text(
+                "Conéctate a internet para cargar el historial oficial. La próxima actualización quedará guardada en el móvil.",
+                color = Muted,
+                fontSize = 12.sp,
+                lineHeight = 17.sp
+            )
+            Button(onClick = onRefresh, enabled = !refreshing) {
+                Text("Actualizar")
+            }
+        }
+    }
+}

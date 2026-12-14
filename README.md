@@ -1,12 +1,18 @@
 # Super 11
 
-Aplicación Android de práctica que simula una partida de Super 11. Está desarrollada en Kotlin con Jetpack Compose.
+Aplicación Android de práctica para generar y guardar combinaciones de Super 11. Está desarrollada en Kotlin con Jetpack Compose.
 
-## Qué incluye
+## Funciones
 
-- Selección de entre 5 y 11 números del 1 al 85.
-- Selector de importe para la simulación.
-- Sorteo aleatorio local de 20 números y recuento de aciertos.
+- PIN de cuatro cifras elegido en el primer inicio y solicitado al abrir la app.
+- Generador aleatorio, de bolas calientes, frías y mixto.
+- Combinaciones de 5 a 11 números, con importes de simulación de 1, 2, 3, 4, 5 o 10 €.
+- Historial oficial reciente de JuegosONCE, con bolas coloreadas por frecuencia.
+- Estadísticas Top 25 calientes y Top 25 frías, organizadas en columnas de cinco.
+- Combinaciones guardadas localmente.
+- Icono y tema propios de Super 11.
+
+El historial se obtiene de JuegosONCE y queda almacenado en el dispositivo para consultarlo sin conexión. Las frecuencias describen resultados pasados y no predicen sorteos futuros.
 
 ## Abrir y compilar
 
@@ -16,4 +22,4 @@ Abre esta carpeta en Android Studio y ejecuta la configuración `app`. También 
 .\gradlew.bat :app:assembleDebug
 ```
 
-La simulación es solo de entretenimiento: no acepta apuestas, no vende boletos y no concede premios. No es una aplicación oficial de la ONCE.
+La aplicación es un simulador de entretenimiento: no acepta apuestas, no vende boletos y no concede premios. No es una aplicación oficial de la ONCE.

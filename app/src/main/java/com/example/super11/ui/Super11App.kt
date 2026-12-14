@@ -1,0 +1,209 @@
+package com.example.super11.ui
+
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.super11.data.DrawResult
+import com.example.super11.data.GamePreferences
+import com.example.super11.data.HistoryRepository
+import com.example.super11.data.SavedCombination
+import com.example.super11.data.calculateStatistics
+import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
+
+@Composable
+fun Super11App(
+    preferences: GamePreferences,
+    isUnlocked: Boolean,
+    onUnlock: () -> Unit,
+    onLock: () -> Unit
+) {
+    var pinConfigured by remember { mutableStateOf(preferences.isPinConfigured()) }
+
+    if (!isUnlocked) {
+        PinGate(
+            pinConfigured = pinConfigured,
+            preferences = preferences,
+            onPinCreated = { pin ->
+                preferences.savePin(pin)
+                pinConfigured = true
+            },
+            onUnlocked = onUnlock
+        )
+    } else {
+        Super11Home(preferences = preferences, onLock = onLock)
+    }
+}
+
+private enum class HomeTab(val title: String, val glyph: String) {
+    GENERATE("Crear", "✦"),
+    HISTORY("Historial", "↻"),
+    STATISTICS("Estadísticas", "▥"),
+    SAVED("Guardadas", "▱")
+}
+
+@Composable
+private fun Super11Home(preferences: GamePreferences, onLock: () -> Unit) {
+    var selectedTab by rememberSaveable { mutableStateOf(HomeTab.GENERATE.name) }
+    val stateHolder = rememberSaveableStateHolder()
+    val saved = remember {
+        mutableStateListOf<SavedCombination>().apply {
+            addAll(preferences.loadSavedCombinations())
+        }
+    }
+    var history by remember { mutableStateOf(preferences.loadHistory()) }
+    var refreshing by remember { mutableStateOf(false) }
+    var historyStatus by remember { mutableStateOf<String?>(null) }
+    val statistics = remember(history) { calculateStatistics(history) }
+    val scope = rememberCoroutineScope()
+
+    suspend fun refreshHistory() {
+        refreshing = true
+        historyStatus = null
+        try {
+            val fresh = HistoryRepository.fetchRecentHistory()
+            if (fresh.isNotEmpty()) {
+                val window = recentMonthKeys()
+                val updated = (fresh + history)
+                    .distinctBy { it.id }
+                    .filter { it.id.take(7) in window }
+                    .sortedByDescending { it.id }
+                history = updated
+                preferences.saveHistory(updated)
+                historyStatus = "Historial actualizado · ${updated.size} sorteos"
+            } else {
+                historyStatus = if (history.isEmpty()) {
+                    "No se pudo cargar el archivo. Comprueba la conexión e inténtalo de nuevo."
+                } else {
+                    "Sin conexión; se muestra la copia guardada."
+                }
+            }
+        } catch (_: Exception) {
+            historyStatus = if (history.isEmpty()) {
+                "No se pudo cargar el archivo. Comprueba la conexión e inténtalo de nuevo."
+            } else {
+                "Sin conexión; se muestra la copia guardada."
+            }
+        } finally {
+            refreshing = false
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        if (preferences.shouldRefreshHistory()) refreshHistory()
+    }
+
+    fun saveCombination(combination: SavedCombination) {
+        if (saved.none { it.id == combination.id }) {
+            saved.add(0, combination)
+            preferences.saveCombinations(saved.toList())
+        }
+    }
+
+    fun removeCombination(id: String) {
+        saved.removeAll { it.id == id }
+        preferences.saveCombinations(saved.toList())
+    }
+
+    val tab = HomeTab.valueOf(selectedTab)
+    val savedIds = saved.map { it.id }.toSet()
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        containerColor = CanvasColor,
+        bottomBar = {
+            NavigationBar(containerColor = androidx.compose.ui.graphics.Color.White, tonalElevation = 2.dp) {
+                HomeTab.entries.forEach { item ->
+                    val selected = item == tab
+                    NavigationBarItem(
+                        selected = selected,
+                        onClick = { selectedTab = item.name },
+                        icon = {
+                            Text(
+                                item.glyph,
+                                color = if (selected) Forest else Muted,
+                                fontSize = 21.sp,
+                                lineHeight = 22.sp,
+                                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                            )
+                        },
+                        label = { Text(item.title, fontSize = 10.sp) },
+                        alwaysShowLabel = true,
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = Forest,
+                            selectedTextColor = Forest,
+                            indicatorColor = Lime.copy(alpha = 0.55f),
+                            unselectedIconColor = Muted,
+                            unselectedTextColor = Muted
+                        )
+                    )
+                }
+            }
+        }
+    ) { insets ->
+        Box(modifier = Modifier.fillMaxSize().padding(insets)) {
+            Crossfade(
+                targetState = tab,
+                modifier = Modifier.fillMaxSize(),
+                animationSpec = tween(durationMillis = 180),
+                label = "home-tabs"
+            ) { visibleTab ->
+                stateHolder.SaveableStateProvider(visibleTab.name) {
+                    when (visibleTab) {
+                        HomeTab.GENERATE -> GeneratorScreen(
+                            statistics = statistics,
+                            onSave = ::saveCombination,
+                            savedIds = savedIds,
+                            onLock = onLock
+                        )
+                        HomeTab.HISTORY -> HistoryScreen(
+                            draws = history,
+                            statistics = statistics,
+                            refreshing = refreshing,
+                            statusMessage = historyStatus,
+                            onRefresh = { scope.launch { refreshHistory() } }
+                        )
+                        HomeTab.STATISTICS -> StatisticsScreen(statistics)
+                        HomeTab.SAVED -> SavedScreen(
+                            combinations = saved,
+                            statistics = statistics,
+                            onDelete = ::removeCombination
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun recentMonthKeys(): Set<String> {
+    val calendar = Calendar.getInstance()
+    val format = SimpleDateFormat("yyyy-MM", Locale.ROOT)
+    return (0 until 3).map { offset ->
+        val month = calendar.clone() as Calendar
+        month.add(Calendar.MONTH, -offset)
+        format.format(month.time)
+    }.toSet()
+}
