@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,22 +30,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.super11.data.CheckResult
 import com.example.super11.data.DrawResult
-import com.example.super11.data.NumberStatistics
 import com.example.super11.data.SavedCombination
 import com.example.super11.data.checkCombinationAgainstDraws
 import java.util.Locale
 
 @Composable
 internal fun CheckScreen(
-    savedCombinations: List<SavedCombination>,
+    combinations: List<SavedCombination>,
     draws: List<DrawResult>,
-    statistics: NumberStatistics,
     onDeleteCombination: (String) -> Unit,
     onClearCombinations: () -> Unit
 ) {
-    var selectedCombinationId by remember { mutableStateOf<String?>(null) }
+    var selectedCombinationId by rememberSaveable { mutableStateOf<String?>(null) }
     var showClearConfirmation by remember { mutableStateOf(false) }
-    val selectedCombination = savedCombinations.find { it.id == selectedCombinationId }
+    val selectedCombination = combinations.find { it.id == selectedCombinationId }
     val checkResults = remember(selectedCombination, draws) {
         selectedCombination?.let { combination ->
             checkCombinationAgainstDraws(combination.numbers, draws, combination.stake)
@@ -63,47 +62,26 @@ internal fun CheckScreen(
                 PageHeading(
                     eyebrow = "Verificador",
                     title = "Comprobador",
-                    subtitle = "Verifica tus combinaciones contra el historial de sorteos."
+                    subtitle = "Verifica tus combinaciones sin modificar las guardadas."
                 )
             }
 
-            if (savedCombinations.isEmpty()) {
+            if (combinations.isEmpty()) {
                 item(key = "check_empty", contentType = "empty") {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(22.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White)
+                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                     ) {
                         Column(
                             modifier = Modifier.fillMaxWidth().padding(24.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text("No hay combinaciones guardadas", color = Ink, fontWeight = FontWeight.Bold)
+                            Text("No hay combinaciones para verificar", color = Ink, fontWeight = FontWeight.Bold)
                             Text(
-                                "Genera y guarda una combinación primero para poder verificarla.",
-                                color = Muted,
-                                fontSize = 12.sp,
-                                lineHeight = 17.sp
-                            )
-                        }
-                    }
-                }
-            } else if (draws.isEmpty()) {
-                item(key = "check_no_draws", contentType = "empty") {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(22.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White)
-                    ) {
-                        Column(
-                            modifier = Modifier.fillMaxWidth().padding(24.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Text("No hay sorteos en el historial", color = Ink, fontWeight = FontWeight.Bold)
-                            Text(
-                                "Actualiza el historial desde la pestaña Historial para poder verificar tus combinaciones.",
+                                "Genera y guarda una combinación para poder verificarla.",
                                 color = Muted,
                                 fontSize = 12.sp,
                                 lineHeight = 17.sp
@@ -112,125 +90,134 @@ internal fun CheckScreen(
                     }
                 }
             } else {
-                item(key = "check_selector", contentType = "selector") {
+                item(key = "check_selector_header", contentType = "selector_header") {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(22.dp),
+                        shape = RoundedCornerShape(20.dp),
                         colors = CardDefaults.cardColors(containerColor = Color.White),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                     ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        Row(
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(3.dp)
+                            ) {
                                 Text(
-                                    "SELECCIONA UNA COMBINACIÓN",
-                                    modifier = Modifier.weight(1f),
+                                    "TUS COMBINACIONES",
                                     color = Forest,
                                     fontWeight = FontWeight.ExtraBold,
                                     fontSize = 10.sp,
                                     letterSpacing = 0.8.sp
                                 )
-                                TextButton(onClick = { showClearConfirmation = true }) {
-                                    Text("Borrar todas", color = Forest, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                }
+                                Text(
+                                    "Borrar aquí no elimina de Guardadas",
+                                    color = Muted,
+                                    fontSize = 10.sp
+                                )
                             }
-                            savedCombinations.forEach { combination ->
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Surface(
-                                        modifier = Modifier.weight(1f),
-                                        onClick = { selectedCombinationId = combination.id },
-                                        shape = RoundedCornerShape(14.dp),
-                                        color = if (selectedCombinationId == combination.id) Color(0xFFE8F1D0) else Color(0xFFF4F6F0)
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.padding(12.dp),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Column(modifier = Modifier.weight(1f)) {
-                                                Text(combination.mode.title, color = Ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                                                Text(
-                                                    "${combination.numbers.size} números · €${combination.stake}",
-                                                    color = Muted,
-                                                    fontSize = 10.sp
-                                                )
-                                            }
-                                            Text(
-                                                combination.numbers.take(3).joinToString(",") { "%02d".format(it) } + "...",
-                                                modifier = Modifier.padding(start = 8.dp),
-                                                color = Forest,
-                                                fontSize = 11.sp,
-                                                fontWeight = FontWeight.Bold
-                                            )
-                                        }
-                                    }
-                                    TextButton(
-                                        onClick = {
-                                            if (selectedCombinationId == combination.id) selectedCombinationId = null
-                                            onDeleteCombination(combination.id)
-                                        }
-                                    ) {
-                                        Text("×", color = Muted, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                                    }
-                                }
+                            TextButton(onClick = { showClearConfirmation = true }) {
+                                Text("Borrar todas", color = Forest, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
                 }
 
-                selectedCombination?.let { combination ->
-                    item(key = "check_combination_display", contentType = "combination") {
+                items(
+                    items = combinations,
+                    key = { it.id },
+                    contentType = { "combination_selector" }
+                ) { combination ->
+                    CombinationSelectorCard(
+                        combination = combination,
+                        isSelected = { selectedCombinationId == combination.id },
+                        onSelect = { selectedCombinationId = combination.id },
+                        onDelete = {
+                            if (selectedCombinationId == combination.id) selectedCombinationId = null
+                            onDeleteCombination(combination.id)
+                        }
+                    )
+                }
+
+                if (draws.isEmpty()) {
+                    item(key = "check_no_draws", contentType = "empty") {
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(22.dp),
-                            colors = CardDefaults.cardColors(containerColor = DeepForest)
+                            colors = CardDefaults.cardColors(containerColor = Color.White),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                         ) {
                             Column(
-                                modifier = Modifier.padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                                modifier = Modifier.fillMaxWidth().padding(24.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Text("TU COMBINACIÓN", color = Lime, fontWeight = FontWeight.ExtraBold, fontSize = 10.sp, letterSpacing = 0.8.sp)
+                                Text("No hay sorteos en el historial", color = Ink, fontWeight = FontWeight.Bold)
                                 Text(
-                                    combination.numbers.joinToString(" · ") { "%02d".format(it) },
-                                    color = Color.White,
-                                    fontWeight = FontWeight.Black,
-                                    fontSize = 16.sp
-                                )
-                                Text(
-                                    "${combination.numbers.size} números · Apuesta: €${combination.stake} por sorteo",
-                                    color = Color(0xFFD1DED5),
-                                    fontSize = 11.sp
+                                    "Actualiza el historial desde la pestaña Historial para ver los resultados.",
+                                    color = Muted,
+                                    fontSize = 12.sp,
+                                    lineHeight = 17.sp
                                 )
                             }
                         }
                     }
-
-                    item(key = "check_results_header", contentType = "results_header") {
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(
-                                "RESULTADOS (${checkResults.size} sorteos)",
-                                color = Forest,
-                                fontWeight = FontWeight.ExtraBold,
-                                fontSize = 12.sp,
-                                letterSpacing = 0.6.sp
-                            )
-                            Text(
-                                "Premio posible total: ${formatPrize(totalPossiblePrize)} · $prizeDrawCount sorteos con premio",
-                                color = Forest,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 12.sp
-                            )
+                } else {
+                    selectedCombination?.let { combination ->
+                        item(key = "check_combination_display", contentType = "combination") {
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(22.dp),
+                                colors = CardDefaults.cardColors(containerColor = DeepForest),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(16.dp),
+                                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Text("TU COMBINACIÓN", color = Lime, fontWeight = FontWeight.ExtraBold, fontSize = 10.sp, letterSpacing = 0.8.sp)
+                                    Text(
+                                        combination.numbers.joinToString(" · ") { "%02d".format(it) },
+                                        color = Color.White,
+                                        fontWeight = FontWeight.Black,
+                                        fontSize = 16.sp
+                                    )
+                                    Text(
+                                        "${combination.numbers.size} números · Apuesta: €${combination.stake} por sorteo",
+                                        color = Color(0xFFD1DED5),
+                                        fontSize = 11.sp
+                                    )
+                                }
+                            }
                         }
-                    }
 
-                    items(
-                        items = checkResults,
-                        key = { it.draw.id },
-                        contentType = { "check_result" }
-                    ) { result ->
-                        CheckResultCard(result = result, statistics = statistics)
+                        item(key = "check_results_header", contentType = "results_header") {
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(
+                                    "RESULTADOS (${checkResults.size} sorteos)",
+                                    color = Forest,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    fontSize = 12.sp,
+                                    letterSpacing = 0.6.sp
+                                )
+                                Text(
+                                    "Premio posible total: ${formatPrize(totalPossiblePrize)} · $prizeDrawCount sorteos con premio",
+                                    color = Forest,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 12.sp
+                                )
+                            }
+                        }
+
+                        items(
+                            items = checkResults,
+                            key = { it.draw.id },
+                            contentType = { "check_result" }
+                        ) { result ->
+                            CheckResultCard(result = result)
+                        }
                     }
                 }
             }
@@ -248,9 +235,9 @@ internal fun CheckScreen(
         if (showClearConfirmation) {
             AlertDialog(
                 onDismissRequest = { showClearConfirmation = false },
-                title = { Text("¿Borrar todas las combinaciones?") },
+                title = { Text("¿Borrar todas del verificador?") },
                 text = {
-                    Text("Se eliminarán las ${savedCombinations.size} combinaciones guardadas de este dispositivo.")
+                    Text("Se eliminarán las ${combinations.size} combinaciones del verificador. No se borrarán de Guardadas.")
                 },
                 confirmButton = {
                     TextButton(
@@ -274,7 +261,53 @@ internal fun CheckScreen(
 }
 
 @Composable
-private fun CheckResultCard(result: CheckResult, statistics: NumberStatistics) {
+private fun CombinationSelectorCard(
+    combination: SavedCombination,
+    isSelected: () -> Boolean,
+    onSelect: () -> Unit,
+    onDelete: () -> Unit
+) {
+    val selected = isSelected()
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Surface(
+            modifier = Modifier.weight(1f),
+            onClick = onSelect,
+            shape = RoundedCornerShape(18.dp),
+            color = if (selected) Color(0xFFE8F1D0) else Color.White
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                ) {
+                    Text(combination.mode.title, color = Ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    Text(
+                        "${combination.numbers.size} números · €${combination.stake}",
+                        color = Muted,
+                        fontSize = 10.sp
+                    )
+                }
+                Text(
+                    combination.numbers.take(3).joinToString(", ") { "%02d".format(it) } + "…",
+                    modifier = Modifier.padding(start = 8.dp),
+                    color = Forest,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+        TextButton(onClick = onDelete) {
+            Text("Borrar", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+        }
+    }
+}
+
+@Composable
+private fun CheckResultCard(result: CheckResult) {
     val cardColor = when {
         result.possiblePrize >= 1_000L -> Color(0xFFE8F5E9)
         result.possiblePrize > 0L -> Color(0xFFFFF8E1)
@@ -285,7 +318,7 @@ private fun CheckResultCard(result: CheckResult, statistics: NumberStatistics) {
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = cardColor),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
             modifier = Modifier.padding(14.dp),

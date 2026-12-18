@@ -1,16 +1,21 @@
 package com.example.super11.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -30,13 +35,36 @@ internal val NeutralBall = Color(0xFFE9EEE8)
 
 @Composable
 internal fun BrandMark(size: Dp = 44.dp) {
+    val shape = RoundedCornerShape(size * 0.32f)
     Surface(
         modifier = Modifier.size(size),
-        shape = CircleShape,
+        shape = shape,
         color = Forest
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            Text("11", color = Lime, fontWeight = FontWeight.Black, fontSize = (size.value * 0.39f).sp, lineHeight = (size.value * 0.42f).sp)
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    brush = Brush.linearGradient(listOf(DeepForest, Forest, Color(0xFF1D7A4F))),
+                    shape = shape
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                "11",
+                color = Lime,
+                fontWeight = FontWeight.Black,
+                fontSize = (size.value * 0.42f).sp,
+                letterSpacing = (-1.5).sp,
+                lineHeight = (size.value * 0.44f).sp
+            )
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(size * 0.18f)
+                    .size(size * 0.12f)
+                    .background(Lime, CircleShape)
+            )
         }
     }
 }

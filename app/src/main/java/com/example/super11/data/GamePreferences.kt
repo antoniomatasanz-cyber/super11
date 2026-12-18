@@ -67,8 +67,21 @@ class GamePreferences(context: Context) {
             .apply()
     }
 
-    fun loadSavedCombinations(): List<SavedCombination> {
-        val array = runCatching { JSONArray(values.getString(KEY_SAVED, "[]")) }.getOrNull()
+    fun loadSavedCombinations(): List<SavedCombination> = readCombinations(KEY_SAVED)
+
+    fun saveCombinations(combinations: List<SavedCombination>) {
+        writeCombinations(KEY_SAVED, combinations)
+    }
+
+    fun loadVerifierCombinations(): List<SavedCombination> =
+        if (values.contains(KEY_VERIFIER)) readCombinations(KEY_VERIFIER) else loadSavedCombinations()
+
+    fun saveVerifierCombinations(combinations: List<SavedCombination>) {
+        writeCombinations(KEY_VERIFIER, combinations)
+    }
+
+    private fun readCombinations(key: String): List<SavedCombination> {
+        val array = runCatching { JSONArray(values.getString(key, "[]")) }.getOrNull()
             ?: return emptyList()
         return buildList {
             for (index in 0 until array.length()) {
@@ -86,7 +99,7 @@ class GamePreferences(context: Context) {
         }
     }
 
-    fun saveCombinations(combinations: List<SavedCombination>) {
+    private fun writeCombinations(key: String, combinations: List<SavedCombination>) {
         val array = JSONArray()
         combinations.forEach { combination ->
             array.put(
@@ -98,7 +111,7 @@ class GamePreferences(context: Context) {
                     .put("createdAt", combination.createdAtMillis)
             )
         }
-        values.edit().putString(KEY_SAVED, array.toString()).apply()
+        values.edit().putString(key, array.toString()).apply()
     }
 
     private fun derivePin(pin: String, salt: ByteArray): ByteArray {
@@ -120,6 +133,7 @@ class GamePreferences(context: Context) {
         const val KEY_PIN_HASH = "pin_hash"
         const val KEY_HISTORY = "official_history"
         const val KEY_SAVED = "saved_combinations"
+        const val KEY_VERIFIER = "verifier_combinations"
         const val PIN_ITERATIONS = 120_000
         const val PIN_KEY_BITS = 256
     }

@@ -160,8 +160,12 @@ internal fun GeneratorScreen(
                 generatedId = UUID.randomUUID().toString()
             },
             modifier = Modifier.fillMaxWidth().height(58.dp),
-            shape = RoundedCornerShape(18.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Forest)
+            shape = RoundedCornerShape(20.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Forest),
+            elevation = ButtonDefaults.buttonElevation(
+                defaultElevation = 2.dp,
+                pressedElevation = 4.dp
+            )
         ) {
             Text("GENERAR COMBINACIÓN", fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, letterSpacing = 0.4.sp)
         }
@@ -173,7 +177,7 @@ internal fun GeneratorScreen(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(24.dp),
                 colors = CardDefaults.cardColors(containerColor = Color.White),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 Column(
                     modifier = Modifier.padding(18.dp),
@@ -224,11 +228,15 @@ internal fun GeneratorScreen(
                         },
                         enabled = !alreadySaved,
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(15.dp),
+                        shape = RoundedCornerShape(18.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Forest,
                             disabledContainerColor = Color(0xFFE7EEE7),
                             disabledContentColor = Forest
+                        ),
+                        elevation = ButtonDefaults.buttonElevation(
+                            defaultElevation = 1.dp,
+                            pressedElevation = 3.dp
                         )
                     ) {
                         Text(
@@ -242,7 +250,7 @@ internal fun GeneratorScreen(
         }
 
         Text(
-            "Las frecuencias históricas no predicen los próximos resultados. Simulación sin apuestas ni premios.",
+            "Las frecuencias históricas no predicen los próximos resultados. Simulación orientativa, sin apuestas reales.",
             modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
             color = Muted,
             fontSize = 11.sp,
@@ -262,7 +270,7 @@ private fun SectionCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),

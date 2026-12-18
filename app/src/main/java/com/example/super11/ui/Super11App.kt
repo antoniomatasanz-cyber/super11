@@ -72,6 +72,11 @@ private fun Super11Home(preferences: GamePreferences, onLock: () -> Unit) {
             addAll(preferences.loadSavedCombinations())
         }
     }
+    val verifier = remember {
+        mutableStateListOf<SavedCombination>().apply {
+            addAll(preferences.loadVerifierCombinations())
+        }
+    }
     var history by remember { mutableStateOf(preferences.loadHistory()) }
     var refreshing by remember { mutableStateOf(false) }
     var historyStatus by remember { mutableStateOf<String?>(null) }
@@ -126,6 +131,10 @@ private fun Super11Home(preferences: GamePreferences, onLock: () -> Unit) {
             saved.add(0, combination)
             preferences.saveCombinations(saved.toList())
         }
+        if (verifier.none { it.id == combination.id }) {
+            verifier.add(0, combination)
+            preferences.saveVerifierCombinations(verifier.toList())
+        }
     }
 
     fun removeCombination(id: String) {
@@ -133,9 +142,14 @@ private fun Super11Home(preferences: GamePreferences, onLock: () -> Unit) {
         preferences.saveCombinations(saved.toList())
     }
 
-    fun clearCombinations() {
-        saved.clear()
-        preferences.saveCombinations(emptyList())
+    fun removeVerifierCombination(id: String) {
+        verifier.removeAll { it.id == id }
+        preferences.saveVerifierCombinations(verifier.toList())
+    }
+
+    fun clearVerifierCombinations() {
+        verifier.clear()
+        preferences.saveVerifierCombinations(emptyList())
     }
 
     val tab = HomeTab.valueOf(selectedTab)
@@ -197,11 +211,10 @@ private fun Super11Home(preferences: GamePreferences, onLock: () -> Unit) {
                         onDelete = ::removeCombination
                     )
                     HomeTab.CHECK -> CheckScreen(
-                        savedCombinations = saved,
+                        combinations = verifier,
                         draws = history,
-                        statistics = statistics,
-                        onDeleteCombination = ::removeCombination,
-                        onClearCombinations = ::clearCombinations
+                        onDeleteCombination = ::removeVerifierCombination,
+                        onClearCombinations = ::clearVerifierCombinations
                     )
                 }
             }
