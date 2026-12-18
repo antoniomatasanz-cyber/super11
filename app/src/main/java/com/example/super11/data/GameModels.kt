@@ -32,21 +32,41 @@ data class NumberStatistics(
 data class CheckResult(
     val draw: DrawResult,
     val matchedNumbers: List<Int>,
-    val matchCount: Int
+    val matchCount: Int,
+    val possiblePrize: Long
 )
+
+private val prizeMultipliersByCombination = mapOf(
+    11 to listOf(2, 0, 0, 0, 1, 2, 5, 20, 100, 1_000, 50_000, 1_000_000),
+    10 to listOf(2, 0, 0, 0, 1, 2, 10, 50, 500, 5_000, 300_000, 0),
+    9 to listOf(2, 0, 0, 0, 1, 3, 10, 100, 3_000, 60_000, 0, 0),
+    8 to listOf(1, 0, 0, 0, 2, 10, 25, 400, 10_000, 0, 0, 0),
+    7 to listOf(1, 0, 0, 0, 5, 15, 100, 3_000, 0, 0, 0, 0),
+    6 to listOf(1, 0, 0, 1, 5, 25, 500, 0, 0, 0, 0, 0),
+    5 to listOf(1, 0, 0, 2, 10, 225, 0, 0, 0, 0, 0, 0)
+)
+
+fun calculatePossiblePrize(numbersPlayed: Int, matchCount: Int, stake: Int): Long {
+    val multipliers = prizeMultipliersByCombination[numbersPlayed] ?: return 0L
+    if (matchCount !in multipliers.indices) return 0L
+    return multipliers[matchCount].toLong() * stake.coerceAtLeast(0)
+}
 
 fun checkCombinationAgainstDraws(
     combinationNumbers: List<Int>,
-    draws: List<DrawResult>
+    draws: List<DrawResult>,
+    stake: Int = 1
 ): List<CheckResult> {
     val combinationSet = combinationNumbers.toSet()
     return draws.map { draw ->
         val drawSet = draw.numbers.toSet()
         val matched = combinationSet.intersect(drawSet).sorted()
+        val matchCount = matched.size
         CheckResult(
             draw = draw,
             matchedNumbers = matched,
-            matchCount = matched.size
+            matchCount = matchCount,
+            possiblePrize = calculatePossiblePrize(combinationNumbers.size, matchCount, stake)
         )
     }.sortedByDescending { it.matchCount }
 }

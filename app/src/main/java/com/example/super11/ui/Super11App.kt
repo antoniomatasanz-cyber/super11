@@ -133,6 +133,11 @@ private fun Super11Home(preferences: GamePreferences, onLock: () -> Unit) {
         preferences.saveCombinations(saved.toList())
     }
 
+    fun clearCombinations() {
+        saved.clear()
+        preferences.saveCombinations(emptyList())
+    }
+
     val tab = HomeTab.valueOf(selectedTab)
     val savedIds = saved.map { it.id }.toSet()
 
@@ -194,7 +199,9 @@ private fun Super11Home(preferences: GamePreferences, onLock: () -> Unit) {
                     HomeTab.CHECK -> CheckScreen(
                         savedCombinations = saved,
                         draws = history,
-                        statistics = statistics
+                        statistics = statistics,
+                        onDeleteCombination = ::removeCombination,
+                        onClearCombinations = ::clearCombinations
                     )
                 }
             }
