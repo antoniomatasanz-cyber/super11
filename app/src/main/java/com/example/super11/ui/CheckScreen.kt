@@ -6,13 +6,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -37,13 +41,19 @@ import java.util.Locale
 @Composable
 internal fun CheckScreen(
     combinations: List<SavedCombination>,
+    savedCombinations: List<SavedCombination>,
     draws: List<DrawResult>,
     onDeleteCombination: (String) -> Unit,
-    onClearCombinations: () -> Unit
+    onClearCombinations: () -> Unit,
+    onAddCombinations: (List<SavedCombination>) -> Unit
 ) {
     var selectedCombinationId by rememberSaveable { mutableStateOf<String?>(null) }
     var showClearConfirmation by remember { mutableStateOf(false) }
+    var showAddDialog by remember { mutableStateOf(false) }
+    var addSelection by remember { mutableStateOf<Set<String>>(emptySet()) }
     val selectedCombination = combinations.find { it.id == selectedCombinationId }
+    val verifierIds = combinations.map { it.id }.toSet()
+    val availableCombinations = savedCombinations.filter { it.id !in verifierIds }
     val checkResults = remember(selectedCombination, draws) {
         selectedCombination?.let { combination ->
             checkCombinationAgainstDraws(combination.numbers, draws, combination.stake)
@@ -81,11 +91,28 @@ internal fun CheckScreen(
                         ) {
                             Text("No hay combinaciones para verificar", color = Ink, fontWeight = FontWeight.Bold)
                             Text(
-                                "Genera y guarda una combinación para poder verificarla.",
+                                if (availableCombinations.isNotEmpty()) {
+                                    "Tienes combinaciones en Guardadas que puedes añadir."
+                                } else {
+                                    "Genera y guarda una combinación para poder verificarla."
+                                },
                                 color = Muted,
                                 fontSize = 12.sp,
                                 lineHeight = 17.sp
                             )
+                            if (availableCombinations.isNotEmpty()) {
+                                Button(
+                                    onClick = {
+                                        addSelection = availableCombinations.map { it.id }.toSet()
+                                        showAddDialog = true
+                                    },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(16.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = Forest)
+                                ) {
+                                    Text("Añadir desde Guardadas", fontWeight = FontWeight.Bold)
+                                }
+                            }
                         }
                     }
                 }
@@ -118,8 +145,20 @@ internal fun CheckScreen(
                                     fontSize = 10.sp
                                 )
                             }
-                            TextButton(onClick = { showClearConfirmation = true }) {
-                                Text("Borrar todas", color = Forest, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                                if (availableCombinations.isNotEmpty()) {
+                                    TextButton(
+                                        onClick = {
+                                            addSelection = availableCombinations.map { it.id }.toSet()
+                                            showAddDialog = true
+                                        }
+                                    ) {
+                                        Text("Añadir", color = Forest, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                                TextButton(onClick = { showClearConfirmation = true }) {
+                                    Text("Borrar todas", color = Forest, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                }
                             }
                         }
                     }
@@ -255,6 +294,93 @@ internal fun CheckScreen(
                         Text("Cancelar")
                     }
                 }
+            )
+        }
+
+        if (showAddDialog) {
+            AlertDialog(
+                onDismissRequest = { showAddDialog = false },
+                title = { Text("Añadir desde Guardadas") },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            "Elige las combinaciones que quieres verificar. No se borrarán de Guardadas.",
+                            color = Muted,
+                            fontSize = 12.sp
+                        )
+                        LazyColumn(
+                            modifier = Modifier.heightIn(max = 320.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            items(
+                                items = availableCombinations,
+                                key = { it.id },
+                                contentType = { "add_combination" }
+                            ) { combination ->
+                                AddCombinationRow(
+                                    combination = combination,
+                                    isChecked = { combination.id in addSelection },
+                                    onCheckedChange = { checked ->
+                                        addSelection = if (checked) {
+                                            addSelection + combination.id
+                                        } else {
+                                            addSelection - combination.id
+                                        }
+                                    }
+                                )
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(
+                        enabled = addSelection.isNotEmpty(),
+                        onClick = {
+                            onAddCombinations(availableCombinations.filter { it.id in addSelection })
+                            showAddDialog = false
+                            addSelection = emptySet()
+                        }
+                    ) {
+                        Text("Añadir", color = Forest, fontWeight = FontWeight.Bold)
+                    }
+                },
+                dismissButton = {
+                    TextButton(
+                        onClick = {
+                            showAddDialog = false
+                            addSelection = emptySet()
+                        }
+                    ) {
+                        Text("Cancelar")
+                    }
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun AddCombinationRow(
+    combination: SavedCombination,
+    isChecked: () -> Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Checkbox(
+            checked = isChecked(),
+            onCheckedChange = onCheckedChange
+        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                combination.mode.title,
+                color = Ink,
+                fontWeight = FontWeight.Bold,
+                fontSize = 13.sp
+            )
+            Text(
+                "${combination.numbers.size} números · €${combination.stake}",
+                color = Muted,
+                fontSize = 10.sp
             )
         }
     }

@@ -152,6 +152,14 @@ private fun Super11Home(preferences: GamePreferences, onLock: () -> Unit) {
         preferences.saveVerifierCombinations(emptyList())
     }
 
+    fun addCombinationsToVerifier(newCombinations: List<SavedCombination>) {
+        val existingIds = verifier.map { it.id }.toSet()
+        val missing = newCombinations.filter { it.id !in existingIds }
+        if (missing.isEmpty()) return
+        verifier.addAll(0, missing)
+        preferences.saveVerifierCombinations(verifier.toList())
+    }
+
     val tab = HomeTab.valueOf(selectedTab)
     val savedIds = saved.map { it.id }.toSet()
 
@@ -212,9 +220,11 @@ private fun Super11Home(preferences: GamePreferences, onLock: () -> Unit) {
                     )
                     HomeTab.CHECK -> CheckScreen(
                         combinations = verifier,
+                        savedCombinations = saved,
                         draws = history,
                         onDeleteCombination = ::removeVerifierCombination,
-                        onClearCombinations = ::clearVerifierCombinations
+                        onClearCombinations = ::clearVerifierCombinations,
+                        onAddCombinations = ::addCombinationsToVerifier
                     )
                 }
             }
