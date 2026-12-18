@@ -57,6 +57,20 @@ internal fun GeneratorScreen(
         generatedNumbersText.split(",").mapNotNull { it.trim().toIntOrNull() }
     }
 
+    fun clearGeneratedCombination() {
+        generatedNumbersText = ""
+        generatedModeName = GenerationMode.RANDOM.name
+        generatedStake = 1
+        generatedId = ""
+    }
+
+    fun clearGenerator() {
+        modeName = GenerationMode.RANDOM.name
+        numberCount = 11
+        stake = 1
+        clearGeneratedCombination()
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -153,6 +167,7 @@ internal fun GeneratorScreen(
 
         Button(
             onClick = {
+                clearGeneratedCombination()
                 val numbers = generateNumbers(mode, numberCount, statistics)
                 generatedNumbersText = numbers.joinToString(",")
                 generatedModeName = mode.name
@@ -168,6 +183,13 @@ internal fun GeneratorScreen(
             )
         ) {
             Text("GENERAR COMBINACIÓN", fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, letterSpacing = 0.4.sp)
+        }
+
+        TextButton(
+            onClick = ::clearGenerator,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Vaciar pantalla", color = Muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
         }
 
         if (generatedNumbers.isNotEmpty()) {
@@ -244,6 +266,13 @@ internal fun GeneratorScreen(
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.sp
                         )
+                    }
+
+                    TextButton(
+                        onClick = ::clearGeneratedCombination,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Descartar combinación", color = Muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
