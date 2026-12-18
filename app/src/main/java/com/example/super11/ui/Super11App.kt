@@ -59,7 +59,8 @@ private enum class HomeTab(val title: String, val glyph: String) {
     GENERATE("Crear", "✦"),
     HISTORY("Historial", "↻"),
     STATISTICS("Estadísticas", "▥"),
-    SAVED("Guardadas", "▱")
+    SAVED("Guardadas", "▱"),
+    CHECK("Verificar", "✓")
 }
 
 @Composable
@@ -189,6 +190,11 @@ private fun Super11Home(preferences: GamePreferences, onLock: () -> Unit) {
                         combinations = saved,
                         statistics = statistics,
                         onDelete = ::removeCombination
+                    )
+                    HomeTab.CHECK -> CheckScreen(
+                        savedCombinations = saved,
+                        draws = history,
+                        statistics = statistics
                     )
                 }
             }

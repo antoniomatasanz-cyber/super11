@@ -29,6 +29,28 @@ data class NumberStatistics(
     val totalDraws: Int
 )
 
+data class CheckResult(
+    val draw: DrawResult,
+    val matchedNumbers: List<Int>,
+    val matchCount: Int
+)
+
+fun checkCombinationAgainstDraws(
+    combinationNumbers: List<Int>,
+    draws: List<DrawResult>
+): List<CheckResult> {
+    val combinationSet = combinationNumbers.toSet()
+    return draws.map { draw ->
+        val drawSet = draw.numbers.toSet()
+        val matched = combinationSet.intersect(drawSet).sorted()
+        CheckResult(
+            draw = draw,
+            matchedNumbers = matched,
+            matchCount = matched.size
+        )
+    }.sortedByDescending { it.matchCount }
+}
+
 fun calculateStatistics(draws: List<DrawResult>): NumberStatistics {
     val counts = (1..85).associateWith { number ->
         draws.sumOf { draw -> draw.numbers.count { it == number } }
