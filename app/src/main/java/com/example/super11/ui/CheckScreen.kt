@@ -36,6 +36,7 @@ import com.example.super11.data.CheckResult
 import com.example.super11.data.DrawResult
 import com.example.super11.data.SavedCombination
 import com.example.super11.data.checkCombinationAgainstDraws
+import com.example.super11.data.drawsFromSavedDate
 import java.util.Locale
 
 @Composable
@@ -56,7 +57,11 @@ internal fun CheckScreen(
     val availableCombinations = savedCombinations.filter { it.id !in verifierIds }
     val checkResults = remember(selectedCombination, draws) {
         selectedCombination?.let { combination ->
-            checkCombinationAgainstDraws(combination.numbers, draws, combination.stake)
+            checkCombinationAgainstDraws(
+                combination.numbers,
+                drawsFromSavedDate(draws, combination.createdAtMillis),
+                combination.stake
+            )
         } ?: emptyList()
     }
     val totalPossiblePrize = checkResults.sumOf { it.possiblePrize }
@@ -235,7 +240,7 @@ internal fun CheckScreen(
                         item(key = "check_results_header", contentType = "results_header") {
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(
-                                    "RESULTADOS (${checkResults.size} sorteos)",
+                                    "RESULTADOS DESDE LA FECHA DE GUARDADA (${checkResults.size} sorteos)",
                                     color = Forest,
                                     fontWeight = FontWeight.ExtraBold,
                                     fontSize = 12.sp,

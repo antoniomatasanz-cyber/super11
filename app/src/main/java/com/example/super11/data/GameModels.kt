@@ -1,5 +1,8 @@
 package com.example.super11.data
 
+import java.util.Calendar
+import java.util.Locale
+
 enum class GenerationMode(val title: String, val hint: String) {
     RANDOM("Aleatorio", "Cualquier número del 1 al 85"),
     HOT("Calientes", "Más repetidos en el historial"),
@@ -69,6 +72,17 @@ fun checkCombinationAgainstDraws(
             possiblePrize = calculatePossiblePrize(combinationNumbers.size, matchCount, stake)
         )
     }.sortedByDescending { it.matchCount }
+}
+
+fun drawsFromSavedDate(draws: List<DrawResult>, savedAtMillis: Long): List<DrawResult> {
+    val savedCalendar = Calendar.getInstance().apply { timeInMillis = savedAtMillis }
+    val savedDay = "%04d-%02d-%02d".format(
+        Locale.ROOT,
+        savedCalendar.get(Calendar.YEAR),
+        savedCalendar.get(Calendar.MONTH) + 1,
+        savedCalendar.get(Calendar.DAY_OF_MONTH)
+    )
+    return draws.filter { draw -> draw.id.substringBeforeLast("-") >= savedDay }
 }
 
 fun calculateStatistics(draws: List<DrawResult>): NumberStatistics {
