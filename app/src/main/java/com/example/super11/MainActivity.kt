@@ -24,7 +24,6 @@ class MainActivity : FragmentActivity() {
     private val isUnlocked = mutableStateOf(false)
     private val biometricMessage = mutableStateOf<String?>(null)
     private val initialSaved = mutableStateOf<List<SavedCombination>>(emptyList())
-    private val initialVerifier = mutableStateOf<List<SavedCombination>>(emptyList())
     private lateinit var preferences: GamePreferences
     private lateinit var crypto: BiometricCombinationsCrypto
 
@@ -48,7 +47,6 @@ class MainActivity : FragmentActivity() {
                     isUnlocked = isUnlocked.value,
                     biometricMessage = biometricMessage.value,
                     initialSaved = initialSaved.value,
-                    initialVerifier = initialVerifier.value,
                     onLock = { isUnlocked.value = false },
                     onRequestBiometric = ::authenticateWithBiometric,
                     onOpenBiometricSettings = ::openBiometricSettings,
@@ -65,8 +63,7 @@ class MainActivity : FragmentActivity() {
             BiometricManager.BIOMETRIC_SUCCESS -> crypto.loadInitialState { result ->
                 if (result.isSuccess) {
                     val state = result.getOrThrow()
-                    initialSaved.value = state.saved
-                    initialVerifier.value = state.verifier
+                    initialSaved.value = (state.saved + state.verifier).distinctBy { it.id }
                     biometricMessage.value = null
                     isUnlocked.value = true
                 } else {
@@ -91,7 +88,6 @@ class MainActivity : FragmentActivity() {
         crypto.updateState(state) { result ->
             if (result.isSuccess) {
                 initialSaved.value = state.saved
-                initialVerifier.value = state.verifier
                 biometricMessage.value = null
                 onComplete(true)
             } else {

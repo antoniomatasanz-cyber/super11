@@ -1,9 +1,12 @@
 package com.example.super11
 
 import com.example.super11.data.DrawResult
+import com.example.super11.data.GenerationMode
+import com.example.super11.data.SavedCombination
 import com.example.super11.data.calculatePossiblePrize
 import com.example.super11.data.checkCombinationAgainstDraws
 import com.example.super11.data.drawsFromSavedDate
+import com.example.super11.data.visibleVerifierCombinations
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.util.Calendar
@@ -66,5 +69,15 @@ class GameModelsTest {
         val result = drawsFromSavedDate(draws, savedCalendar.timeInMillis)
 
         assertEquals(listOf("2026-12-18-1", "2026-12-19-1"), result.map { it.id })
+    }
+
+    @Test
+    fun visibleVerifierCombinations_hidesOnlySelectedIds() {
+        val first = SavedCombination("first", GenerationMode.RANDOM, 1, listOf(1, 2, 3, 4, 5), 1L)
+        val second = SavedCombination("second", GenerationMode.HOT, 2, listOf(6, 7, 8, 9, 10), 2L)
+
+        val visible = visibleVerifierCombinations(listOf(first, second), setOf(first.id))
+
+        assertEquals(listOf(second), visible)
     }
 }

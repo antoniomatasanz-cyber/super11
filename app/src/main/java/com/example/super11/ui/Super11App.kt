@@ -27,6 +27,7 @@ import com.example.super11.data.GamePreferences
 import com.example.super11.data.HistoryRepository
 import com.example.super11.data.SavedCombination
 import com.example.super11.data.calculateStatistics
+import com.example.super11.data.visibleVerifierCombinations
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -38,7 +39,6 @@ fun Super11App(
     isUnlocked: Boolean,
     biometricMessage: String?,
     initialSaved: List<SavedCombination>,
-    initialVerifier: List<SavedCombination>,
     onLock: () -> Unit,
     onRequestBiometric: () -> Unit,
     onOpenBiometricSettings: () -> Unit,
@@ -54,7 +54,6 @@ fun Super11App(
         Super11Home(
             preferences = preferences,
             initialSaved = initialSaved,
-            initialVerifier = initialVerifier,
             onLock = onLock,
             onStateChanged = onStateChanged
         )
@@ -73,7 +72,6 @@ private enum class HomeTab(val title: String, val glyph: String) {
 private fun Super11Home(
     preferences: GamePreferences,
     initialSaved: List<SavedCombination>,
-    initialVerifier: List<SavedCombination>,
     onLock: () -> Unit,
     onStateChanged: (CombinationsState, (Boolean) -> Unit) -> Unit
 ) {
@@ -84,11 +82,8 @@ private fun Super11Home(
             addAll(initialSaved)
         }
     }
-    val verifier = remember {
-        mutableStateListOf<SavedCombination>().apply {
-            addAll(initialVerifier)
-        }
-    }
+    var hiddenVerifierIds by remember { mutableStateOf(preferences.loadHiddenVerifierIds()) }
+    val verifier = visibleVerifierCombinations(saved, hiddenVerifierIds)
     var history by remember { mutableStateOf(preferences.loadHistory()) }
     var refreshing by remember { mutableStateOf(false) }
     var historyStatus by remember { mutableStateOf<String?>(null) }
@@ -138,13 +133,12 @@ private fun Super11Home(
         refreshHistory()
     }
 
-    fun updateState(newSaved: List<SavedCombination>, newVerifier: List<SavedCombination>) {
-        onStateChanged(CombinationsState(newSaved, newVerifier)) { success ->
+    fun updateSaved(newSaved: List<SavedCombination>, onSuccess: () -> Unit = {}) {
+        onStateChanged(CombinationsState(newSaved, emptyList())) { success ->
             if (success) {
                 saved.clear()
                 saved.addAll(newSaved)
-                verifier.clear()
-                verifier.addAll(newVerifier)
+                onSuccess()
             }
         }
     }
@@ -155,31 +149,31 @@ private fun Super11Home(
         } else {
             saved.toList()
         }
-        val newVerifier = if (verifier.none { it.id == combination.id }) {
-            listOf(combination) + verifier.toList()
-        } else {
-            verifier.toList()
-        }
-        updateState(newSaved, newVerifier)
+        updateSaved(newSaved)
     }
 
     fun removeCombination(id: String) {
-        updateState(saved.filter { it.id != id }, verifier.toList())
+        updateSaved(saved.filter { it.id != id }) {
+            if (id in hiddenVerifierIds) {
+                hiddenVerifierIds = hiddenVerifierIds - id
+                preferences.saveHiddenVerifierIds(hiddenVerifierIds)
+            }
+        }
     }
 
-    fun removeVerifierCombination(id: String) {
-        updateState(saved.toList(), verifier.filter { it.id != id })
+    fun hideVerifierCombination(id: String) {
+        hiddenVerifierIds = hiddenVerifierIds + id
+        preferences.saveHiddenVerifierIds(hiddenVerifierIds)
     }
 
-    fun clearVerifierCombinations() {
-        updateState(saved.toList(), emptyList())
+    fun hideAllVerifierCombinations() {
+        hiddenVerifierIds = hiddenVerifierIds + saved.map { it.id }.toSet()
+        preferences.saveHiddenVerifierIds(hiddenVerifierIds)
     }
 
-    fun addCombinationsToVerifier(newCombinations: List<SavedCombination>) {
-        val existingIds = verifier.map { it.id }.toSet()
-        val missing = newCombinations.filter { it.id !in existingIds }
-        if (missing.isEmpty()) return
-        updateState(saved.toList(), missing + verifier.toList())
+    fun showAllVerifierCombinations() {
+        hiddenVerifierIds = emptySet()
+        preferences.saveHiddenVerifierIds(emptySet())
     }
 
     val tab = HomeTab.valueOf(selectedTab)
@@ -242,11 +236,11 @@ private fun Super11Home(
                     )
                     HomeTab.CHECK -> CheckScreen(
                         combinations = verifier,
-                        savedCombinations = saved,
                         draws = history,
-                        onDeleteCombination = ::removeVerifierCombination,
-                        onClearCombinations = ::clearVerifierCombinations,
-                        onAddCombinations = ::addCombinationsToVerifier
+                        hasHiddenCombinations = hiddenVerifierIds.isNotEmpty(),
+                        onHideCombination = ::hideVerifierCombination,
+                        onHideAll = ::hideAllVerifierCombinations,
+                        onShowAll = ::showAllVerifierCombinations
                     )
                 }
             }

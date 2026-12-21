@@ -55,6 +55,22 @@ class GamePreferences(context: Context) {
         values.edit().putString(KEY_SECURE_COMBINATIONS, blob).apply()
     }
 
+    fun loadHiddenVerifierIds(): Set<String> {
+        val json = values.getString(KEY_HIDDEN_VERIFIER_IDS, null) ?: return emptySet()
+        val array = runCatching { JSONArray(json) }.getOrNull() ?: return emptySet()
+        return buildSet {
+            for (index in 0 until array.length()) {
+                array.optString(index).takeIf { it.isNotEmpty() }?.let(::add)
+            }
+        }
+    }
+
+    fun saveHiddenVerifierIds(ids: Set<String>) {
+        val array = JSONArray()
+        ids.forEach { id -> array.put(id) }
+        values.edit().putString(KEY_HIDDEN_VERIFIER_IDS, array.toString()).apply()
+    }
+
     fun clearLegacyCombinations() {
         values.edit()
             .remove(KEY_SAVED)
@@ -78,5 +94,6 @@ class GamePreferences(context: Context) {
         const val KEY_SAVED = "saved_combinations"
         const val KEY_VERIFIER = "verifier_combinations"
         const val KEY_SECURE_COMBINATIONS = "secure_combinations_v1"
+        const val KEY_HIDDEN_VERIFIER_IDS = "hidden_verifier_ids"
     }
 }

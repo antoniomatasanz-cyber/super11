@@ -85,6 +85,11 @@ fun drawsFromSavedDate(draws: List<DrawResult>, savedAtMillis: Long): List<DrawR
     return draws.filter { draw -> draw.id.substringBeforeLast("-") >= savedDay }
 }
 
+fun visibleVerifierCombinations(
+    saved: List<SavedCombination>,
+    hiddenIds: Set<String>
+): List<SavedCombination> = saved.filter { it.id !in hiddenIds }
+
 fun calculateStatistics(draws: List<DrawResult>): NumberStatistics {
     val counts = (1..85).associateWith { number ->
         draws.sumOf { draw -> draw.numbers.count { it == number } }
