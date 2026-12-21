@@ -85,6 +85,7 @@ class MainActivity : FragmentActivity() {
                 val promptInfo = BiometricPrompt.PromptInfo.Builder()
                     .setTitle("Abrir Super 11")
                     .setSubtitle("Usa tu huella dactilar")
+                    .setNegativeButtonText("Cancelar")
                     .setAllowedAuthenticators(BIOMETRIC_STRONG)
                     .setConfirmationRequired(false)
                     .build()
