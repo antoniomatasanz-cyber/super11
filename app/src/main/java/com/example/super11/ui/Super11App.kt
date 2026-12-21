@@ -35,20 +35,16 @@ import java.util.Locale
 fun Super11App(
     preferences: GamePreferences,
     isUnlocked: Boolean,
-    onUnlock: () -> Unit,
-    onLock: () -> Unit
+    biometricMessage: String?,
+    onLock: () -> Unit,
+    onRequestBiometric: () -> Unit,
+    onOpenBiometricSettings: () -> Unit
 ) {
-    var pinConfigured by remember { mutableStateOf(preferences.isPinConfigured()) }
-
     if (!isUnlocked) {
-        PinGate(
-            pinConfigured = pinConfigured,
-            preferences = preferences,
-            onPinCreated = { pin ->
-                preferences.savePin(pin)
-                pinConfigured = true
-            },
-            onUnlocked = onUnlock
+        BiometricGate(
+            message = biometricMessage,
+            onRequestBiometric = onRequestBiometric,
+            onOpenSettings = onOpenBiometricSettings
         )
     } else {
         Super11Home(preferences = preferences, onLock = onLock)

@@ -4,7 +4,7 @@ Aplicación Android de práctica para generar y guardar combinaciones de Super 1
 
 ## Funciones
 
-- PIN de cuatro cifras elegido en el primer inicio y solicitado al abrir la app.
+- Apertura con huella dactilar mediante BiometricPrompt; si no hay huella configurada, se muestran los ajustes del móvil.
 - Generador aleatorio, de bolas calientes, frías y mixto.
 - Combinaciones de 5 a 11 números, con importes de simulación de 1, 2, 3, 4, 5 o 10 €.
 - Historial oficial de los últimos 7 días, con bolas coloreadas según las frecuencias de los últimos tres meses.

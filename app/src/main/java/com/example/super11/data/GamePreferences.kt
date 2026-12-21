@@ -1,37 +1,14 @@
 package com.example.super11.data
 
 import android.content.Context
-import android.util.Base64
 import org.json.JSONArray
 import org.json.JSONObject
-import java.security.MessageDigest
-import java.security.SecureRandom
-import javax.crypto.SecretKeyFactory
-import javax.crypto.spec.PBEKeySpec
 
 class GamePreferences(context: Context) {
     private val values = context.applicationContext.getSharedPreferences(
         "super11_preferences",
         Context.MODE_PRIVATE
     )
-
-    fun isPinConfigured(): Boolean = values.getString(KEY_PIN_HASH, null) != null
-
-    fun savePin(pin: String) {
-        val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }
-        values.edit()
-            .putString(KEY_PIN_SALT, Base64.encodeToString(salt, Base64.NO_WRAP))
-            .putString(KEY_PIN_HASH, Base64.encodeToString(derivePin(pin, salt), Base64.NO_WRAP))
-            .apply()
-    }
-
-    fun verifyPin(pin: String): Boolean {
-        val saltValue = values.getString(KEY_PIN_SALT, null) ?: return false
-        val hashValue = values.getString(KEY_PIN_HASH, null) ?: return false
-        val salt = runCatching { Base64.decode(saltValue, Base64.NO_WRAP) }.getOrNull() ?: return false
-        val expected = runCatching { Base64.decode(hashValue, Base64.NO_WRAP) }.getOrNull() ?: return false
-        return MessageDigest.isEqual(expected, derivePin(pin, salt))
-    }
 
     fun loadHistory(): List<DrawResult> {
         val array = runCatching { JSONArray(values.getString(KEY_HISTORY, "[]")) }.getOrNull()
@@ -114,14 +91,6 @@ class GamePreferences(context: Context) {
         values.edit().putString(key, array.toString()).apply()
     }
 
-    private fun derivePin(pin: String, salt: ByteArray): ByteArray {
-        val specification = PBEKeySpec(pin.toCharArray(), salt, PIN_ITERATIONS, PIN_KEY_BITS)
-        return SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
-            .generateSecret(specification)
-            .encoded
-            .also { specification.clearPassword() }
-    }
-
     private fun JSONArray.toIntList(): List<Int> = buildList {
         for (index in 0 until length()) {
             optInt(index, -1).takeIf { it in 1..85 }?.let(::add)
@@ -129,12 +98,8 @@ class GamePreferences(context: Context) {
     }
 
     private companion object {
-        const val KEY_PIN_SALT = "pin_salt"
-        const val KEY_PIN_HASH = "pin_hash"
         const val KEY_HISTORY = "official_history"
         const val KEY_SAVED = "saved_combinations"
         const val KEY_VERIFIER = "verifier_combinations"
-        const val PIN_ITERATIONS = 120_000
-        const val PIN_KEY_BITS = 256
     }
 }
