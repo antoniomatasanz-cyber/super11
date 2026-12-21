@@ -46,49 +46,25 @@ class GamePreferences(context: Context) {
 
     fun loadSavedCombinations(): List<SavedCombination> = readCombinations(KEY_SAVED)
 
-    fun saveCombinations(combinations: List<SavedCombination>) {
-        writeCombinations(KEY_SAVED, combinations)
-    }
-
     fun loadVerifierCombinations(): List<SavedCombination> =
         if (values.contains(KEY_VERIFIER)) readCombinations(KEY_VERIFIER) else loadSavedCombinations()
 
-    fun saveVerifierCombinations(combinations: List<SavedCombination>) {
-        writeCombinations(KEY_VERIFIER, combinations)
+    fun loadSecureCombinationsBlob(): String? = values.getString(KEY_SECURE_COMBINATIONS, null)
+
+    fun saveSecureCombinationsBlob(blob: String) {
+        values.edit().putString(KEY_SECURE_COMBINATIONS, blob).apply()
+    }
+
+    fun clearLegacyCombinations() {
+        values.edit()
+            .remove(KEY_SAVED)
+            .remove(KEY_VERIFIER)
+            .apply()
     }
 
     private fun readCombinations(key: String): List<SavedCombination> {
-        val array = runCatching { JSONArray(values.getString(key, "[]")) }.getOrNull()
-            ?: return emptyList()
-        return buildList {
-            for (index in 0 until array.length()) {
-                runCatching {
-                    val item = array.getJSONObject(index)
-                    SavedCombination(
-                        id = item.getString("id"),
-                        mode = GenerationMode.valueOf(item.getString("mode")),
-                        stake = item.getInt("stake"),
-                        numbers = item.getJSONArray("numbers").toIntList(),
-                        createdAtMillis = item.getLong("createdAt")
-                    )
-                }.getOrNull()?.let(::add)
-            }
-        }
-    }
-
-    private fun writeCombinations(key: String, combinations: List<SavedCombination>) {
-        val array = JSONArray()
-        combinations.forEach { combination ->
-            array.put(
-                JSONObject()
-                    .put("id", combination.id)
-                    .put("mode", combination.mode.name)
-                    .put("stake", combination.stake)
-                    .put("numbers", JSONArray(combination.numbers))
-                    .put("createdAt", combination.createdAtMillis)
-            )
-        }
-        values.edit().putString(key, array.toString()).apply()
+        val json = values.getString(key, null) ?: return emptyList()
+        return runCatching { CombinationsStateCodec.decodeCombinations(json) }.getOrElse { emptyList() }
     }
 
     private fun JSONArray.toIntList(): List<Int> = buildList {
@@ -101,5 +77,6 @@ class GamePreferences(context: Context) {
         const val KEY_HISTORY = "official_history"
         const val KEY_SAVED = "saved_combinations"
         const val KEY_VERIFIER = "verifier_combinations"
+        const val KEY_SECURE_COMBINATIONS = "secure_combinations_v1"
     }
 }
