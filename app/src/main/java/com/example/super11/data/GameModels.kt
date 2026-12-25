@@ -7,7 +7,8 @@ enum class GenerationMode(val title: String, val hint: String) {
     RANDOM("Aleatorio", "Cualquier número del 1 al 85"),
     HOT("Calientes", "Más repetidos en el historial"),
     COLD("Frías", "Menos repetidos en el historial"),
-    MIXED("Mixto", "Combina calientes y frías")
+    MIXED("Mixto", "Combina calientes y frías"),
+    MANUAL("Manual", "Elige tus números")
 }
 
 data class DrawResult(
@@ -117,6 +118,7 @@ fun generateNumbers(
         } else {
             (statistics.hottest.take(13) + statistics.coldest.take(12)).distinct()
         }
+        GenerationMode.MANUAL -> emptyList()
     }
     return pool.shuffled().take(count.coerceIn(5, 11)).sorted()
 }

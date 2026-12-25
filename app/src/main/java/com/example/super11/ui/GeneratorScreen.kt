@@ -1,13 +1,18 @@
 package com.example.super11.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -38,6 +43,7 @@ import com.example.super11.data.SavedCombination
 import com.example.super11.data.generateNumbers
 import java.util.UUID
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun GeneratorScreen(
     statistics: NumberStatistics,
@@ -52,9 +58,13 @@ internal fun GeneratorScreen(
     var generatedModeName by rememberSaveable { mutableStateOf(GenerationMode.RANDOM.name) }
     var generatedStake by rememberSaveable { mutableIntStateOf(1) }
     var generatedId by rememberSaveable { mutableStateOf("") }
+    var manualNumbersText by rememberSaveable { mutableStateOf("") }
     val mode = GenerationMode.valueOf(modeName)
     val generatedNumbers = remember(generatedNumbersText) {
         generatedNumbersText.split(",").mapNotNull { it.trim().toIntOrNull() }
+    }
+    val manualNumbers = remember(manualNumbersText) {
+        manualNumbersText.split(",").mapNotNull { it.trim().toIntOrNull() }.toSet()
     }
 
     fun clearGeneratedCombination() {
@@ -68,6 +78,31 @@ internal fun GeneratorScreen(
         modeName = GenerationMode.RANDOM.name
         numberCount = 11
         stake = 1
+        manualNumbersText = ""
+        clearGeneratedCombination()
+    }
+
+    fun changeNumberCount(newCount: Int) {
+        numberCount = newCount
+        if (manualNumbers.size > newCount) {
+            manualNumbersText = manualNumbers.sorted().take(newCount).joinToString(",")
+        }
+    }
+
+    fun toggleManualNumber(number: Int) {
+        val updated = if (number in manualNumbers) {
+            manualNumbers - number
+        } else if (manualNumbers.size < numberCount) {
+            manualNumbers + number
+        } else {
+            manualNumbers
+        }
+        manualNumbersText = updated.sorted().joinToString(",")
+        clearGeneratedCombination()
+    }
+
+    fun setManualNumbers(numbers: List<Int>) {
+        manualNumbersText = numbers.sorted().joinToString(",")
         clearGeneratedCombination()
     }
 
@@ -121,7 +156,10 @@ internal fun GeneratorScreen(
                             mode = option,
                             selected = mode == option,
                             modifier = Modifier.weight(1f),
-                            onClick = { modeName = option.name }
+                            onClick = {
+                                modeName = option.name
+                                clearGeneratedCombination()
+                            }
                         )
                     }
                 }
@@ -139,11 +177,11 @@ internal fun GeneratorScreen(
                     Text("De 5 a 11 por combinación", color = Muted, fontSize = 11.sp)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { if (numberCount > 5) numberCount-- }) {
+                    TextButton(onClick = { if (numberCount > 5) changeNumberCount(numberCount - 1) }) {
                         Text("−", color = Forest, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                     }
                     Text(numberCount.toString(), color = Ink, fontWeight = FontWeight.Black, fontSize = 23.sp)
-                    TextButton(onClick = { if (numberCount < 11) numberCount++ }) {
+                    TextButton(onClick = { if (numberCount < 11) changeNumberCount(numberCount + 1) }) {
                         Text("+", color = Forest, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                     }
                 }
@@ -165,14 +203,75 @@ internal fun GeneratorScreen(
             }
         }
 
+        if (mode == GenerationMode.MANUAL) {
+            SectionCard(
+                title = "ELIGE TUS NÚMEROS",
+                subtitle = "Selecciona exactamente $numberCount números del 1 al 85"
+            ) {
+                Text(
+                    "Seleccionados: ${manualNumbers.size}/$numberCount",
+                    color = if (manualNumbers.size == numberCount) Forest else Muted,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 12.sp
+                )
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    verticalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    (1..85).forEach { number ->
+                        val selected = number in manualNumbers
+                        val locked = !selected && manualNumbers.size >= numberCount
+                        Box(
+                            modifier = Modifier
+                                .size(32.dp)
+                                .clickable(enabled = !locked) { toggleManualNumber(number) }
+                        ) {
+                            NumberBall(
+                                number = number,
+                                fill = if (selected) Forest else NeutralBall,
+                                textColor = if (selected) Color.White else Ink,
+                                size = 32.dp,
+                                textSize = 10
+                            )
+                        }
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(
+                        onClick = {
+                            manualNumbersText = ""
+                            clearGeneratedCombination()
+                        },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("Limpiar", color = Muted, fontSize = 11.sp)
+                    }
+                    TextButton(
+                        onClick = { setManualNumbers((1..85).shuffled().take(numberCount).toList()) },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("Aleatorio", color = Forest, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+
         Button(
+            enabled = mode != GenerationMode.MANUAL || manualNumbers.size == numberCount,
             onClick = {
-                clearGeneratedCombination()
-                val numbers = generateNumbers(mode, numberCount, statistics)
-                generatedNumbersText = numbers.joinToString(",")
-                generatedModeName = mode.name
-                generatedStake = stake
-                generatedId = UUID.randomUUID().toString()
+                val numbers = if (mode == GenerationMode.MANUAL) {
+                    manualNumbers.sorted()
+                } else {
+                    generateNumbers(mode, numberCount, statistics)
+                }
+                if (numbers.size == numberCount) {
+                    clearGeneratedCombination()
+                    generatedNumbersText = numbers.joinToString(",")
+                    generatedModeName = mode.name
+                    generatedStake = stake
+                    generatedId = UUID.randomUUID().toString()
+                }
             },
             modifier = Modifier.fillMaxWidth().height(58.dp),
             shape = RoundedCornerShape(20.dp),
@@ -182,7 +281,12 @@ internal fun GeneratorScreen(
                 pressedElevation = 4.dp
             )
         ) {
-            Text("GENERAR COMBINACIÓN", fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, letterSpacing = 0.4.sp)
+            Text(
+                if (mode == GenerationMode.MANUAL) "USAR COMBINACIÓN MANUAL" else "GENERAR COMBINACIÓN",
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = if (mode == GenerationMode.MANUAL) 13.sp else 15.sp,
+                letterSpacing = 0.4.sp
+            )
         }
 
         TextButton(
