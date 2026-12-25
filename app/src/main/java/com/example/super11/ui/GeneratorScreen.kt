@@ -1,5 +1,6 @@
 package com.example.super11.ui
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -106,6 +108,18 @@ internal fun GeneratorScreen(
         clearGeneratedCombination()
     }
 
+    fun selectMode(option: GenerationMode) {
+        if (mode == option) return
+        if (option == GenerationMode.MANUAL && generatedNumbers.isNotEmpty()) {
+            manualNumbersText = generatedNumbersText
+            numberCount = generatedNumbers.size
+        }
+        modeName = option.name
+        if (option != GenerationMode.MANUAL) {
+            clearGeneratedCombination()
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -156,10 +170,7 @@ internal fun GeneratorScreen(
                             mode = option,
                             selected = mode == option,
                             modifier = Modifier.weight(1f),
-                            onClick = {
-                                modeName = option.name
-                                clearGeneratedCombination()
-                            }
+                            onClick = { selectMode(option) }
                         )
                     }
                 }
@@ -205,8 +216,8 @@ internal fun GeneratorScreen(
 
         if (mode == GenerationMode.MANUAL) {
             SectionCard(
-                title = "ELIGE TUS NÚMEROS",
-                subtitle = "Selecciona exactamente $numberCount números del 1 al 85"
+                title = "BOLETO DE RELLENAR",
+                subtitle = "Copia, elige o cambia números del 1 al 85"
             ) {
                 Text(
                     "Seleccionados: ${manualNumbers.size}/$numberCount",
@@ -214,6 +225,7 @@ internal fun GeneratorScreen(
                     fontWeight = FontWeight.Bold,
                     fontSize = 12.sp
                 )
+                BallLegend(statistics)
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(5.dp),
@@ -222,15 +234,22 @@ internal fun GeneratorScreen(
                     (1..85).forEach { number ->
                         val selected = number in manualNumbers
                         val locked = !selected && manualNumbers.size >= numberCount
+                        val ballColor = colorForNumber(number, statistics)
                         Box(
                             modifier = Modifier
-                                .size(32.dp)
-                                .clickable(enabled = !locked) { toggleManualNumber(number) }
+                                .size(34.dp)
+                                .border(
+                                    width = if (selected) 2.dp else 0.dp,
+                                    color = Forest,
+                                    shape = CircleShape
+                                )
+                                .clickable(enabled = !locked) { toggleManualNumber(number) },
+                            contentAlignment = Alignment.Center
                         ) {
                             NumberBall(
                                 number = number,
-                                fill = if (selected) Forest else NeutralBall,
-                                textColor = if (selected) Color.White else Ink,
+                                fill = ballColor,
+                                textColor = if (ballColor == NeutralBall) Ink else Color.White,
                                 size = 32.dp,
                                 textSize = 10
                             )
@@ -282,7 +301,7 @@ internal fun GeneratorScreen(
             )
         ) {
             Text(
-                if (mode == GenerationMode.MANUAL) "USAR COMBINACIÓN MANUAL" else "GENERAR COMBINACIÓN",
+                if (mode == GenerationMode.MANUAL) "USAR BOLETO DE RELLENAR" else "GENERAR COMBINACIÓN",
                 fontWeight = FontWeight.ExtraBold,
                 fontSize = if (mode == GenerationMode.MANUAL) 13.sp else 15.sp,
                 letterSpacing = 0.4.sp

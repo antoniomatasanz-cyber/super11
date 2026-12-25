@@ -8,7 +8,7 @@ enum class GenerationMode(val title: String, val hint: String) {
     HOT("Calientes", "Más repetidos en el historial"),
     COLD("Frías", "Menos repetidos en el historial"),
     MIXED("Mixto", "Combina calientes y frías"),
-    MANUAL("Manual", "Elige tus números")
+    MANUAL("Rellenar", "Elige o cambia tus números")
 }
 
 data class DrawResult(

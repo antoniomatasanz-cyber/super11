@@ -8,7 +8,7 @@ Aplicación Android de práctica para generar y guardar combinaciones de Super 1
 - Guardadas cifradas con AES/GCM en Android Keystore; cada cambio requiere huella.
 - Verificador automático desde Guardadas, con fichas compactas; puedes ocultar combinaciones sin borrarlas de Guardadas.
 - El verificador comprueba solo los sorteos desde la fecha de guardada de cada combinación.
-- Generador aleatorio, de bolas calientes, frías, mixto y selección manual de números.
+- Generador aleatorio, de bolas calientes, frías, mixto y boleto de Rellenar editable con colores calientes/fríos.
 - Combinaciones de 5 a 11 números, con importes de simulación de 1, 2, 3, 4, 5 o 10 €.
 - Historial oficial de los últimos 7 días, con bolas coloreadas según las frecuencias de los últimos tres meses.
 - Estadísticas Top 25 calientes y Top 25 frías, organizadas en columnas de cinco.
