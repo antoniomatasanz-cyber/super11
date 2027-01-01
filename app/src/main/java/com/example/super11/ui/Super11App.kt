@@ -1,5 +1,10 @@
 package com.example.super11.ui
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -11,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -19,6 +25,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.super11.data.CombinationsState
@@ -27,6 +35,8 @@ import com.example.super11.data.GamePreferences
 import com.example.super11.data.HistoryRepository
 import com.example.super11.data.SavedCombination
 import com.example.super11.data.calculateStatistics
+import com.example.super11.data.checkCombinationAgainstDraws
+import com.example.super11.data.drawsAfterSavedDate
 import com.example.super11.data.visibleVerifierCombinations
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -92,6 +102,16 @@ private fun Super11Home(
     }
     val recentStatistics = remember(recentDraws) { calculateStatistics(recentDraws) }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val prizeNotificationManager = remember(context, preferences) {
+        PrizeNotificationManager(context, preferences)
+    }
+    var notificationPermissionVersion by remember { mutableIntStateOf(0) }
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) {
+        notificationPermissionVersion++
+    }
 
     suspend fun refreshHistory() {
         refreshing = true
@@ -130,6 +150,31 @@ private fun Super11Home(
 
     LaunchedEffect(Unit) {
         refreshHistory()
+    }
+
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    val savedSnapshot = saved.toList()
+    LaunchedEffect(history, savedSnapshot, notificationPermissionVersion) {
+        savedSnapshot.forEach { combination ->
+            val futureResults = checkCombinationAgainstDraws(
+                combinationNumbers = combination.numbers,
+                draws = drawsAfterSavedDate(history, combination.createdAtMillis),
+                stake = combination.stake
+            ).filter { it.possiblePrize > 0L }
+            if (futureResults.isNotEmpty()) {
+                prizeNotificationManager.onPrizesFound(combination.id, futureResults)
+            }
+        }
     }
 
     fun updateSaved(newSaved: List<SavedCombination>, onSuccess: () -> Unit = {}) {

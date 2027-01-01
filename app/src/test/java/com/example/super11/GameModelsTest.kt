@@ -6,6 +6,7 @@ import com.example.super11.data.SavedCombination
 import com.example.super11.data.calculatePossiblePrize
 import com.example.super11.data.checkCombinationAgainstDraws
 import com.example.super11.data.calculateStatistics
+import com.example.super11.data.drawsAfterSavedDate
 import com.example.super11.data.drawsFromSavedDate
 import com.example.super11.data.visibleVerifierCombinations
 import org.junit.Assert.assertEquals
@@ -70,6 +71,23 @@ class GameModelsTest {
         val result = drawsFromSavedDate(draws, savedCalendar.timeInMillis)
 
         assertEquals(listOf("2026-12-18-1", "2026-12-19-1"), result.map { it.id })
+    }
+
+    @Test
+    fun drawsAfterSavedDate_excludesSavedDayAndPrevious() {
+        val savedCalendar = Calendar.getInstance().apply {
+            set(2026, Calendar.DECEMBER, 18, 12, 0, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        val draws = listOf(
+            DrawResult("2026-12-17-1", "", 1, emptyList()),
+            DrawResult("2026-12-18-1", "", 2, emptyList()),
+            DrawResult("2026-12-19-1", "", 3, emptyList())
+        )
+
+        val result = drawsAfterSavedDate(draws, savedCalendar.timeInMillis)
+
+        assertEquals(listOf("2026-12-19-1"), result.map { it.id })
     }
 
     @Test

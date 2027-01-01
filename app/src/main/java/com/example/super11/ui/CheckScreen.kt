@@ -58,8 +58,9 @@ internal fun CheckScreen(
             )
         } ?: emptyList()
     }
-    val totalPossiblePrize = checkResults.sumOf { it.possiblePrize }
-    val prizeDrawCount = checkResults.count { it.possiblePrize > 0 }
+    val prizeResults = checkResults.filter { it.possiblePrize > 0L }
+    val totalPossiblePrize = prizeResults.sumOf { it.possiblePrize }
+    val prizeDrawCount = prizeResults.size
 
     Box(modifier = Modifier.fillMaxSize()) {
         LazyColumn(

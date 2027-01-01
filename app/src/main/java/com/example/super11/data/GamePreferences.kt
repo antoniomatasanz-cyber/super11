@@ -71,6 +71,13 @@ class GamePreferences(context: Context) {
         values.edit().putString(KEY_HIDDEN_VERIFIER_IDS, array.toString()).apply()
     }
 
+    fun loadNotifiedPrizeKeys(): Set<String> =
+        values.getStringSet(KEY_NOTIFIED_PRIZE_KEYS, null)?.toSet() ?: emptySet()
+
+    fun saveNotifiedPrizeKeys(keys: Set<String>) {
+        values.edit().putStringSet(KEY_NOTIFIED_PRIZE_KEYS, keys).apply()
+    }
+
     fun clearLegacyCombinations() {
         values.edit()
             .remove(KEY_SAVED)
@@ -95,5 +102,6 @@ class GamePreferences(context: Context) {
         const val KEY_VERIFIER = "verifier_combinations"
         const val KEY_SECURE_COMBINATIONS = "secure_combinations_v1"
         const val KEY_HIDDEN_VERIFIER_IDS = "hidden_verifier_ids"
+        const val KEY_NOTIFIED_PRIZE_KEYS = "notified_prize_keys"
     }
 }

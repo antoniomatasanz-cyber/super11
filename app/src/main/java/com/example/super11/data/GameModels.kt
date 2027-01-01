@@ -77,15 +77,20 @@ fun checkCombinationAgainstDraws(
     }.sortedByDescending { it.matchCount }
 }
 
-fun drawsFromSavedDate(draws: List<DrawResult>, savedAtMillis: Long): List<DrawResult> {
+fun drawsFromSavedDate(draws: List<DrawResult>, savedAtMillis: Long): List<DrawResult> =
+    draws.filter { draw -> draw.id.substringBeforeLast("-") >= savedDayKey(savedAtMillis) }
+
+fun drawsAfterSavedDate(draws: List<DrawResult>, savedAtMillis: Long): List<DrawResult> =
+    draws.filter { draw -> draw.id.substringBeforeLast("-") > savedDayKey(savedAtMillis) }
+
+private fun savedDayKey(savedAtMillis: Long): String {
     val savedCalendar = Calendar.getInstance().apply { timeInMillis = savedAtMillis }
-    val savedDay = "%04d-%02d-%02d".format(
+    return "%04d-%02d-%02d".format(
         Locale.ROOT,
         savedCalendar.get(Calendar.YEAR),
         savedCalendar.get(Calendar.MONTH) + 1,
         savedCalendar.get(Calendar.DAY_OF_MONTH)
     )
-    return draws.filter { draw -> draw.id.substringBeforeLast("-") >= savedDay }
 }
 
 fun visibleVerifierCombinations(
