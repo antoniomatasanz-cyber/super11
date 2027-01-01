@@ -81,30 +81,54 @@ internal fun NumberBall(
     textColor: Color = Color.White,
     size: Dp = 28.dp,
     textSize: Int = 11,
-    caption: String? = null
+    caption: String? = null,
+    modifier: Modifier = Modifier,
+    selected: Boolean = false,
+    enabled: Boolean = true,
+    onClick: (() -> Unit)? = null
 ) {
-    Surface(
-        modifier = Modifier.size(size),
-        shape = CircleShape,
-        color = fill,
-        contentColor = textColor
+    val interactionModifier = if (onClick != null) {
+        Modifier.clickable(enabled = enabled) { onClick.invoke() }
+    } else {
+        Modifier
+    }
+
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            Text(
-                number.toString().padStart(2, '0'),
-                color = textColor,
-                fontWeight = FontWeight.Bold,
-                fontSize = textSize.sp
-            )
-            caption?.let {
+        Surface(
+            modifier = Modifier
+                .size(size)
+                .border(
+                    width = if (selected) 2.dp else 0.dp,
+                    color = Forest,
+                    shape = CircleShape
+                )
+                .then(interactionModifier),
+            shape = CircleShape,
+            color = fill,
+            contentColor = textColor
+        ) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
                 Text(
-                    it,
+                    number.toString().padStart(2, '0'),
                     color = textColor,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = (textSize * 0.65f).sp,
-                    maxLines = 1
+                    fontWeight = FontWeight.Bold,
+                    fontSize = textSize.sp
                 )
             }
+        }
+        if (caption != null) {
+            Text(
+                caption,
+                color = Muted,
+                fontSize = 7.sp,
+                maxLines = 1
+            )
         }
     }
 }
@@ -122,36 +146,19 @@ internal fun TicketNumberBall(
     val count = statistics.counts[number] ?: 0
     val fill = colorForNumber(number, statistics)
     val caption = if (statistics.totalDraws == 0) "–" else "${count}x"
-    val ballModifier = Modifier
-        .size(size + 4.dp)
-        .border(
-            width = if (selected) 2.dp else 0.dp,
-            color = Forest,
-            shape = CircleShape
-        )
 
-    Column(
+    NumberBall(
+        number = number,
+        fill = fill,
+        textColor = textColorForBall(fill),
+        size = size,
+        textSize = 10,
+        caption = caption,
         modifier = modifier.width(38.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Box(
-            modifier = if (onClick != null) {
-                ballModifier.clickable(enabled = enabled) { onClick?.invoke() }
-            } else {
-                ballModifier
-            },
-            contentAlignment = Alignment.Center
-        ) {
-            NumberBall(
-                number = number,
-                fill = fill,
-                textColor = textColorForBall(fill),
-                size = size,
-                textSize = 10,
-                caption = caption
-            )
-        }
-    }
+        selected = selected,
+        enabled = enabled,
+        onClick = onClick
+    )
 }
 
 internal fun colorForNumber(number: Int, statistics: NumberStatistics): Color {
