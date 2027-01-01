@@ -1,7 +1,7 @@
 package com.example.super11.data
 
 import java.util.Calendar
-import java.util.Locale
+import java.util.TimeZone
 
 enum class GenerationMode(val title: String, val hint: String) {
     RANDOM("Aleatorio", "Cualquier número del 1 al 85"),
@@ -78,19 +78,37 @@ fun checkCombinationAgainstDraws(
 }
 
 fun drawsFromSavedDate(draws: List<DrawResult>, savedAtMillis: Long): List<DrawResult> =
-    draws.filter { draw -> draw.id.substringBeforeLast("-") >= savedDayKey(savedAtMillis) }
+    draws.filter { draw ->
+        drawTimestampMillis(draw)?.let { it >= savedAtMillis } == true
+    }
 
 fun drawsAfterSavedDate(draws: List<DrawResult>, savedAtMillis: Long): List<DrawResult> =
-    draws.filter { draw -> draw.id.substringBeforeLast("-") > savedDayKey(savedAtMillis) }
+    draws.filter { draw ->
+        drawTimestampMillis(draw)?.let { it > savedAtMillis } == true
+    }
 
-private fun savedDayKey(savedAtMillis: Long): String {
-    val savedCalendar = Calendar.getInstance().apply { timeInMillis = savedAtMillis }
-    return "%04d-%02d-%02d".format(
-        Locale.ROOT,
-        savedCalendar.get(Calendar.YEAR),
-        savedCalendar.get(Calendar.MONTH) + 1,
-        savedCalendar.get(Calendar.DAY_OF_MONTH)
-    )
+private fun drawTimestampMillis(draw: DrawResult): Long? {
+    val dateParts = draw.id.substringBeforeLast("-").split("-")
+    if (dateParts.size != 3) return null
+
+    val year = dateParts[0].toIntOrNull() ?: return null
+    val month = dateParts[1].toIntOrNull() ?: return null
+    val day = dateParts[2].toIntOrNull() ?: return null
+    val (hour, minute) = when (draw.drawNumber) {
+        1 -> 10 to 0
+        2 -> 12 to 0
+        3 -> 14 to 0
+        4 -> 17 to 0
+        5 -> 21 to 15
+        else -> return null
+    }
+
+    val calendar = Calendar.getInstance(TimeZone.getTimeZone("Europe/Madrid")).apply {
+        clear()
+        set(year, month - 1, day, hour, minute, 0)
+        set(Calendar.MILLISECOND, 0)
+    }
+    return calendar.timeInMillis
 }
 
 fun visibleVerifierCombinations(

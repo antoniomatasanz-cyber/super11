@@ -12,6 +12,7 @@ import com.example.super11.data.visibleVerifierCombinations
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.util.Calendar
+import java.util.TimeZone
 
 class GameModelsTest {
     @Test
@@ -58,7 +59,7 @@ class GameModelsTest {
 
     @Test
     fun drawsFromSavedDate_includesSavedDayAndLater() {
-        val savedCalendar = Calendar.getInstance().apply {
+        val savedCalendar = Calendar.getInstance(TimeZone.getTimeZone("Europe/Madrid")).apply {
             set(2026, Calendar.DECEMBER, 18, 12, 0, 0)
             set(Calendar.MILLISECOND, 0)
         }
@@ -75,7 +76,7 @@ class GameModelsTest {
 
     @Test
     fun drawsAfterSavedDate_excludesSavedDayAndPrevious() {
-        val savedCalendar = Calendar.getInstance().apply {
+        val savedCalendar = Calendar.getInstance(TimeZone.getTimeZone("Europe/Madrid")).apply {
             set(2026, Calendar.DECEMBER, 18, 12, 0, 0)
             set(Calendar.MILLISECOND, 0)
         }
@@ -88,6 +89,23 @@ class GameModelsTest {
         val result = drawsAfterSavedDate(draws, savedCalendar.timeInMillis)
 
         assertEquals(listOf("2026-12-19-1"), result.map { it.id })
+    }
+
+    @Test
+    fun drawsAfterSavedDate_includesLaterDrawOnSameDay() {
+        val savedCalendar = Calendar.getInstance(TimeZone.getTimeZone("Europe/Madrid")).apply {
+            set(2026, Calendar.DECEMBER, 18, 11, 0, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        val draws = listOf(
+            DrawResult("2026-12-18-1", "", 1, emptyList()),
+            DrawResult("2026-12-18-2", "", 2, emptyList()),
+            DrawResult("2026-12-18-3", "", 3, emptyList())
+        )
+
+        val result = drawsAfterSavedDate(draws, savedCalendar.timeInMillis)
+
+        assertEquals(listOf("2026-12-18-2", "2026-12-18-3"), result.map { it.id })
     }
 
     @Test
