@@ -83,7 +83,7 @@ class PrizeNotificationManager(
         val text = "$drawCount sorteos con premio · Premio posible total: $formattedPrize"
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle("¡Tuviste suerte!")
+            .setContentTitle("Has tenido Suerte")
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
