@@ -5,6 +5,7 @@ import com.example.super11.data.GenerationMode
 import com.example.super11.data.SavedCombination
 import com.example.super11.data.calculatePossiblePrize
 import com.example.super11.data.checkCombinationAgainstDraws
+import com.example.super11.data.calculateStatistics
 import com.example.super11.data.drawsFromSavedDate
 import com.example.super11.data.visibleVerifierCombinations
 import org.junit.Assert.assertEquals
@@ -69,6 +70,29 @@ class GameModelsTest {
         val result = drawsFromSavedDate(draws, savedCalendar.timeInMillis)
 
         assertEquals(listOf("2026-12-18-1", "2026-12-19-1"), result.map { it.id })
+    }
+
+    @Test
+    fun calculateStatistics_dividesAllNumbersIntoThreeGroups() {
+        val draw = DrawResult(
+            id = "2026-12-18-1",
+            dateLabel = "viernes 18 de diciembre",
+            drawNumber = 1,
+            numbers = (1..20).toList()
+        )
+
+        val statistics = calculateStatistics(listOf(draw))
+        val allNumbers = statistics.hottest + statistics.medium + statistics.coldest
+
+        assertEquals(25, statistics.hottest.size)
+        assertEquals(35, statistics.medium.size)
+        assertEquals(25, statistics.coldest.size)
+        assertEquals((1..85).toSet(), allNumbers.toSet())
+        assertEquals(85, allNumbers.distinct().size)
+        assertEquals(1, statistics.counts.getValue(1))
+        assertEquals(0, statistics.counts.getValue(85))
+        assertEquals(0, statistics.missedDraws.getValue(1))
+        assertEquals(1, statistics.missedDraws.getValue(85))
     }
 
     @Test

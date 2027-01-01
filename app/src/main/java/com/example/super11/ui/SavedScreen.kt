@@ -2,6 +2,8 @@ package com.example.super11.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -92,6 +94,7 @@ internal fun SavedScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SavedCombinationCard(
     combination: SavedCombination,
@@ -121,16 +124,21 @@ private fun SavedCombinationCard(
                     Text("×", color = Muted, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                 }
             }
-            combination.numbers.chunked(6).forEach { rowNumbers ->
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    rowNumbers.forEach { number ->
-                        val ballColor = colorForNumber(number, statistics)
-                        NumberBall(
-                            number = number,
-                            fill = ballColor,
-                            textColor = if (ballColor == NeutralBall) Ink else Color.White
-                        )
-                    }
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                combination.numbers.forEach { number ->
+                    val ballColor = colorForNumber(number, statistics)
+                    NumberBall(
+                        number = number,
+                        fill = ballColor,
+                        textColor = textColorForBall(ballColor),
+                        size = 32.dp,
+                        textSize = 10,
+                        caption = if (statistics.totalDraws == 0) "–" else (statistics.counts[number] ?: 0).toString()
+                    )
                 }
             }
             Surface(shape = RoundedCornerShape(50), color = Color(0xFFF0F4EF)) {

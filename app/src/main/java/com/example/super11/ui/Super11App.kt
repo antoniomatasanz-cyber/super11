@@ -92,6 +92,7 @@ private fun Super11Home(
         val recentDays = recentDrawDayKeys()
         history.filter { it.id.substringBeforeLast("-") in recentDays }
     }
+    val recentStatistics = remember(recentDraws) { calculateStatistics(recentDraws) }
     val scope = rememberCoroutineScope()
 
     suspend fun refreshHistory() {
@@ -217,6 +218,7 @@ private fun Super11Home(
                 when (tab) {
                     HomeTab.GENERATE -> GeneratorScreen(
                         statistics = statistics,
+                        recentStatistics = recentStatistics,
                         onSave = ::saveCombination,
                         savedIds = savedIds,
                         onLock = onLock

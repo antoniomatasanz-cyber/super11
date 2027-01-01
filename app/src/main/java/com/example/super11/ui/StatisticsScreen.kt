@@ -76,8 +76,17 @@ internal fun StatisticsScreen(statistics: NumberStatistics) {
                     title = "Top 25 calientes",
                     subtitle = "Las que más han salido",
                     numbers = statistics.hottest,
-                    counts = statistics.counts,
+                    statistics = statistics,
                     color = HotColor
+                )
+            }
+            item(key = "statistics_medium", contentType = "ranking") {
+                RankingCard(
+                    title = "Medias",
+                    subtitle = "Frecuencia intermedia",
+                    numbers = statistics.medium,
+                    statistics = statistics,
+                    color = Muted
                 )
             }
             item(key = "statistics_cold", contentType = "ranking") {
@@ -85,7 +94,7 @@ internal fun StatisticsScreen(statistics: NumberStatistics) {
                     title = "Top 25 frías",
                     subtitle = "Las que menos han salido",
                     numbers = statistics.coldest,
-                    counts = statistics.counts,
+                    statistics = statistics,
                     color = ColdColor
                 )
             }
@@ -107,7 +116,7 @@ private fun RankingCard(
     title: String,
     subtitle: String,
     numbers: List<Int>,
-    counts: Map<Int, Int>,
+    statistics: NumberStatistics,
     color: Color
 ) {
     Card(
@@ -126,7 +135,7 @@ private fun RankingCard(
                     shape = RoundedCornerShape(50),
                     color = color
                 ) {
-                    Text("25", modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp), color = Color.White, fontWeight = FontWeight.Black, fontSize = 12.sp)
+                    Text(numbers.size.toString(), modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp), color = Color.White, fontWeight = FontWeight.Black, fontSize = 12.sp)
                 }
                 Column {
                     Text(title, color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
@@ -146,6 +155,7 @@ private fun RankingCard(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         column.forEachIndexed { rowIndex, number ->
+                            val ballColor = colorForNumber(number, statistics)
                             Column(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -157,9 +167,15 @@ private fun RankingCard(
                                     fontSize = 9.sp,
                                     textAlign = TextAlign.Center
                                 )
-                                NumberBall(number = number, fill = color, size = 33.dp, textSize = 11)
+                                NumberBall(
+                                    number = number,
+                                    fill = ballColor,
+                                    textColor = textColorForBall(ballColor),
+                                    size = 33.dp,
+                                    textSize = 11
+                                )
                                 Text(
-                                    "${counts[number] ?: 0} veces",
+                                    "${statistics.counts[number] ?: 0} veces",
                                     color = Muted,
                                     fontSize = 8.sp,
                                     textAlign = TextAlign.Center,

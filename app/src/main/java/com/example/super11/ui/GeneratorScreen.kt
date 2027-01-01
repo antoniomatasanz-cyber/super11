@@ -1,9 +1,6 @@
 package com.example.super11.ui
 
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -13,9 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -49,6 +44,7 @@ import java.util.UUID
 @Composable
 internal fun GeneratorScreen(
     statistics: NumberStatistics,
+    recentStatistics: NumberStatistics,
     onSave: (SavedCombination) -> Unit,
     savedIds: Set<String>,
     onLock: () -> Unit
@@ -225,35 +221,28 @@ internal fun GeneratorScreen(
                     fontWeight = FontWeight.Bold,
                     fontSize = 12.sp
                 )
-                BallLegend(statistics)
+                Text(
+                    "Debajo: veces que salió; en frías, sorteos sin salir en 7 días.",
+                    color = Muted,
+                    fontSize = 9.sp,
+                    lineHeight = 12.sp
+                )
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
                     (1..85).forEach { number ->
                         val selected = number in manualNumbers
                         val locked = !selected && manualNumbers.size >= numberCount
-                        val ballColor = colorForNumber(number, statistics)
-                        Box(
-                            modifier = Modifier
-                                .size(34.dp)
-                                .border(
-                                    width = if (selected) 2.dp else 0.dp,
-                                    color = Forest,
-                                    shape = CircleShape
-                                )
-                                .clickable(enabled = !locked) { toggleManualNumber(number) },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            NumberBall(
-                                number = number,
-                                fill = ballColor,
-                                textColor = if (ballColor == NeutralBall) Ink else Color.White,
-                                size = 32.dp,
-                                textSize = 10
-                            )
-                        }
+                        TicketNumberBall(
+                            number = number,
+                            statistics = recentStatistics,
+                            size = 34.dp,
+                            selected = selected,
+                            enabled = !locked,
+                            onClick = { toggleManualNumber(number) }
+                        )
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -344,18 +333,23 @@ internal fun GeneratorScreen(
                         }
                     }
 
-                    generatedNumbers.chunked(6).forEach { rowNumbers ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                            rowNumbers.forEach { number ->
-                                val ballColor = colorForNumber(number, statistics)
-                                NumberBall(
-                                    number = number,
-                                    fill = ballColor,
-                                    textColor = if (ballColor == NeutralBall) Ink else Color.White,
-                                    size = 27.dp,
-                                    textSize = 10
-                                )
-                            }
+                    Text(
+                        "Veces que salió; en frías, sorteos sin salir en 7 días",
+                        color = Muted,
+                        fontSize = 9.sp
+                    )
+
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        generatedNumbers.forEach { number ->
+                            TicketNumberBall(
+                                number = number,
+                                statistics = recentStatistics,
+                                size = 32.dp
+                            )
                         }
                     }
 

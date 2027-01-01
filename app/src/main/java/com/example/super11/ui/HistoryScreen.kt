@@ -2,6 +2,8 @@ package com.example.super11.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -92,6 +94,7 @@ internal fun HistoryScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DrawCard(draw: DrawResult, statistics: NumberStatistics) {
     Card(
@@ -120,18 +123,20 @@ private fun DrawCard(draw: DrawResult, statistics: NumberStatistics) {
                 }
             }
 
-            draw.numbers.chunked(10).forEach { rowNumbers ->
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    rowNumbers.forEach { number ->
-                        val ballColor = colorForNumber(number, statistics)
-                        NumberBall(
-                            number = number,
-                            fill = ballColor,
-                            textColor = if (ballColor == NeutralBall) Ink else Color.White,
-                            size = 27.dp,
-                            textSize = 10
-                        )
-                    }
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                draw.numbers.forEach { number ->
+                    val ballColor = colorForNumber(number, statistics)
+                    NumberBall(
+                        number = number,
+                        fill = ballColor,
+                        textColor = textColorForBall(ballColor),
+                        size = 27.dp,
+                        textSize = 10
+                    )
                 }
             }
         }

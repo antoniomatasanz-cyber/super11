@@ -30,7 +30,9 @@ data class NumberStatistics(
     val counts: Map<Int, Int>,
     val hottest: List<Int>,
     val coldest: List<Int>,
-    val totalDraws: Int
+    val totalDraws: Int,
+    val medium: List<Int> = emptyList(),
+    val missedDraws: Map<Int, Int> = emptyMap()
 )
 
 data class CheckResult(
@@ -95,13 +97,29 @@ fun calculateStatistics(draws: List<DrawResult>): NumberStatistics {
     val counts = (1..85).associateWith { number ->
         draws.sumOf { draw -> draw.numbers.count { it == number } }
     }
+    val missedDraws = (1..85).associateWith { number ->
+        draws.count { draw -> number !in draw.numbers }
+    }
     val hot = (1..85)
         .sortedWith(compareByDescending<Int> { counts[it] ?: 0 }.thenBy { it })
         .take(25)
+    val hotSet = hot.toSet()
     val cold = (1..85)
         .sortedWith(compareBy<Int> { counts[it] ?: 0 }.thenByDescending { it })
+        .filter { it !in hotSet }
         .take(25)
-    return NumberStatistics(counts, hot, cold, draws.size)
+    val coldSet = cold.toSet()
+    val medium = (1..85)
+        .filter { it !in hotSet && it !in coldSet }
+        .sortedWith(compareByDescending<Int> { counts[it] ?: 0 }.thenBy { it })
+    return NumberStatistics(
+        counts = counts,
+        hottest = hot,
+        coldest = cold,
+        totalDraws = draws.size,
+        medium = medium,
+        missedDraws = missedDraws
+    )
 }
 
 fun generateNumbers(
