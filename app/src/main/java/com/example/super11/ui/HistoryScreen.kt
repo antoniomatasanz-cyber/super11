@@ -46,7 +46,7 @@ internal fun HistoryScreen(
                     PageHeading(
                         eyebrow = "Archivo oficial",
                         title = "Historial",
-                        subtitle = "Últimos 7 días · color según frecuencias de los últimos tres meses."
+                        subtitle = "Últimos 7 días · colores y contadores de ese periodo."
                     )
                 }
                 TextButton(onClick = onRefresh, enabled = !refreshing) {
@@ -134,8 +134,9 @@ private fun DrawCard(draw: DrawResult, statistics: NumberStatistics) {
                         number = number,
                         fill = ballColor,
                         textColor = textColorForBall(ballColor),
-                        size = 27.dp,
-                        textSize = 10
+                        size = 30.dp,
+                        textSize = 10,
+                        caption = if (statistics.totalDraws == 0) "–" else "${statistics.counts[number] ?: 0}x"
                     )
                 }
             }

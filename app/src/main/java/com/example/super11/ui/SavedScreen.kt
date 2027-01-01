@@ -137,7 +137,7 @@ private fun SavedCombinationCard(
                         textColor = textColorForBall(ballColor),
                         size = 32.dp,
                         textSize = 10,
-                        caption = if (statistics.totalDraws == 0) "–" else (statistics.counts[number] ?: 0).toString()
+                        caption = if (statistics.totalDraws == 0) "–" else "${statistics.counts[number] ?: 0}x"
                     )
                 }
             }

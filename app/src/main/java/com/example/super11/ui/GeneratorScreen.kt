@@ -43,7 +43,6 @@ import java.util.UUID
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun GeneratorScreen(
-    statistics: NumberStatistics,
     recentStatistics: NumberStatistics,
     onSave: (SavedCombination) -> Unit,
     savedIds: Set<String>,
@@ -221,8 +220,45 @@ internal fun GeneratorScreen(
                     fontWeight = FontWeight.Bold,
                     fontSize = 12.sp
                 )
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp),
+                    color = Color(0xFFF4F6F0)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            "PREVISUALIZACIÓN",
+                            color = Forest,
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                        if (manualNumbers.isEmpty()) {
+                            Text(
+                                "Selecciona bolas para verlas aquí.",
+                                color = Muted,
+                                fontSize = 10.sp
+                            )
+                        } else {
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                manualNumbers.sorted().forEach { number ->
+                                    TicketNumberBall(
+                                        number = number,
+                                        statistics = recentStatistics,
+                                        size = 30.dp
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
                 Text(
-                    "Debajo: apariciones en 7 días; en frías, sorteos en los que no apareció.",
+                    "Toca las bolas para elegirlas. El contador muestra las veces en 7 días.",
                     color = Muted,
                     fontSize = 9.sp,
                     lineHeight = 12.sp
@@ -230,7 +266,7 @@ internal fun GeneratorScreen(
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalArrangement = Arrangement.spacedBy(5.dp)
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     (1..85).forEach { number ->
                         val selected = number in manualNumbers
@@ -238,7 +274,7 @@ internal fun GeneratorScreen(
                         TicketNumberBall(
                             number = number,
                             statistics = recentStatistics,
-                            size = 34.dp,
+                            size = 32.dp,
                             selected = selected,
                             enabled = !locked,
                             onClick = { toggleManualNumber(number) }
@@ -271,7 +307,7 @@ internal fun GeneratorScreen(
                 val numbers = if (mode == GenerationMode.MANUAL) {
                     manualNumbers.sorted()
                 } else {
-                    generateNumbers(mode, numberCount, statistics)
+                    generateNumbers(mode, numberCount, recentStatistics)
                 }
                 if (numbers.size == numberCount) {
                     clearGeneratedCombination()
@@ -342,13 +378,13 @@ internal fun GeneratorScreen(
                     FlowRow(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         generatedNumbers.forEach { number ->
                             TicketNumberBall(
                                 number = number,
                                 statistics = recentStatistics,
-                                size = 32.dp
+                                size = 30.dp
                             )
                         }
                     }

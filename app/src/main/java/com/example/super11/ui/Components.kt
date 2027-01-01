@@ -34,10 +34,9 @@ internal val Lime = Color(0xFFD8F26A)
 internal val CanvasColor = Color(0xFFF4F6F0)
 internal val Ink = Color(0xFF17251D)
 internal val Muted = Color(0xFF69766D)
-internal val HotColor = Color(0xFFB85C38)
-internal val ColdColor = Color(0xFF4F6F9F)
-internal val NeutralBall = Color(0xFFDDE4DC)
-internal val NotDrawnBall = Color(0xFF9EAAA2)
+internal val HotColor = Color(0xFFB3261E)
+internal val MediumColor = Color(0xFF5F6B63)
+internal val ColdColor = Color(0xFF3F5F9F)
 
 @Composable
 internal fun BrandMark(size: Dp = 44.dp) {
@@ -115,20 +114,14 @@ internal fun TicketNumberBall(
     number: Int,
     statistics: NumberStatistics,
     modifier: Modifier = Modifier,
-    size: Dp = 32.dp,
+    size: Dp = 30.dp,
     selected: Boolean = false,
     enabled: Boolean = true,
     onClick: (() -> Unit)? = null
 ) {
     val count = statistics.counts[number] ?: 0
-    val showMissedDraws = statistics.totalDraws > 0 && (number in statistics.coldest || count == 0)
-    val missedDraws = statistics.missedDraws[number]
-        ?: (statistics.totalDraws - count).coerceAtLeast(0)
-    val fill = if (statistics.totalDraws > 0 && count == 0) {
-        ColdColor
-    } else {
-        colorForNumber(number, statistics)
-    }
+    val fill = colorForNumber(number, statistics)
+    val caption = if (statistics.totalDraws == 0) "–" else "${count}x"
     val ballModifier = Modifier
         .size(size + 4.dp)
         .border(
@@ -138,9 +131,8 @@ internal fun TicketNumberBall(
         )
 
     Column(
-        modifier = modifier.width(44.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp)
+        modifier = modifier.width(38.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(
             modifier = if (onClick != null) {
@@ -155,55 +147,21 @@ internal fun TicketNumberBall(
                 fill = fill,
                 textColor = textColorForBall(fill),
                 size = size,
-                textSize = 10
+                textSize = 10,
+                caption = caption
             )
-        }
-        if (statistics.totalDraws == 0) {
-            Text("–", color = Muted, fontSize = 8.sp)
-        } else if (showMissedDraws) {
-            Text(
-                missedDraws.toString(),
-                color = ColdColor,
-                fontSize = 8.sp,
-                fontWeight = FontWeight.Bold
-            )
-        } else {
-            Text(count.toString(), color = Muted, fontSize = 8.sp, maxLines = 1)
         }
     }
 }
 
 internal fun colorForNumber(number: Int, statistics: NumberStatistics): Color {
-    if (statistics.totalDraws == 0) return NeutralBall
+    if (statistics.totalDraws == 0) return MediumColor
     val count = statistics.counts[number] ?: 0
-    if (count == 0) return NotDrawnBall
-
     return when {
-        number in statistics.hottest -> {
-            val frequencies = statistics.hottest.map { statistics.counts[it] ?: 0 }
-            val minCount = frequencies.minOrNull() ?: count
-            val maxCount = frequencies.maxOrNull() ?: count
-            val fraction = if (maxCount > minCount) {
-                (count - minCount).toFloat() / (maxCount - minCount)
-            } else {
-                0.5f
-            }
-            androidx.compose.ui.graphics.lerp(NeutralBall, HotColor, fraction.coerceIn(0.45f, 1f))
-        }
-
-        number in statistics.coldest -> {
-            val frequencies = statistics.coldest.map { statistics.counts[it] ?: 0 }
-            val minCount = frequencies.minOrNull() ?: count
-            val maxCount = frequencies.maxOrNull() ?: count
-            val fraction = if (maxCount > minCount) {
-                (maxCount - count).toFloat() / (maxCount - minCount)
-            } else {
-                0.5f
-            }
-            androidx.compose.ui.graphics.lerp(NeutralBall, ColdColor, fraction.coerceIn(0.45f, 1f))
-        }
-
-        else -> NeutralBall
+        count == 0 -> ColdColor
+        number in statistics.hottest -> HotColor
+        number in statistics.coldest -> ColdColor
+        else -> MediumColor
     }
 }
 
@@ -222,22 +180,18 @@ internal fun BallLegend(statistics: NumberStatistics) {
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             LegendItem(HotColor, "Calientes")
-            LegendItem(NeutralBall, "Medias", textColor = Ink)
+            LegendItem(MediumColor, "Medias")
             LegendItem(ColdColor, "Frías")
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            LegendItem(NotDrawnBall, "No salió", textColor = Ink)
-            Text(
-                modifier = Modifier.weight(1f),
-                text = if (statistics.totalDraws == 0) {
-                    "Carga el historial para ver las frecuencias."
-                } else {
-                    "El color resume las veces que salió cada número."
-                },
-                color = Muted,
-                fontSize = 9.sp
-            )
-        }
+        Text(
+            text = if (statistics.totalDraws == 0) {
+                "Carga el historial para ver las frecuencias."
+            } else {
+                "El contador dentro de cada bola indica las veces que salió."
+            },
+            color = Muted,
+            fontSize = 9.sp
+        )
     }
 }
 

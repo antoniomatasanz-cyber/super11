@@ -63,7 +63,6 @@ fun Super11App(
 private enum class HomeTab(val title: String, val glyph: String) {
     GENERATE("Crear", "✦"),
     HISTORY("Historial", "↻"),
-    STATISTICS("Estadísticas", "▥"),
     SAVED("Guardadas", "▱"),
     CHECK("Verificar", "✓")
 }
@@ -87,7 +86,6 @@ private fun Super11Home(
     var history by remember { mutableStateOf(preferences.loadHistory()) }
     var refreshing by remember { mutableStateOf(false) }
     var historyStatus by remember { mutableStateOf<String?>(null) }
-    val statistics = remember(history) { calculateStatistics(history) }
     val recentDraws = remember(history) {
         val recentDays = recentDrawDayKeys()
         history.filter { it.id.substringBeforeLast("-") in recentDays }
@@ -177,7 +175,7 @@ private fun Super11Home(
         preferences.saveHiddenVerifierIds(emptySet())
     }
 
-    val tab = HomeTab.valueOf(selectedTab)
+    val tab = HomeTab.entries.firstOrNull { it.name == selectedTab } ?: HomeTab.GENERATE
     val savedIds = saved.map { it.id }.toSet()
 
     Scaffold(
@@ -217,7 +215,6 @@ private fun Super11Home(
             stateHolder.SaveableStateProvider(tab.name) {
                 when (tab) {
                     HomeTab.GENERATE -> GeneratorScreen(
-                        statistics = statistics,
                         recentStatistics = recentStatistics,
                         onSave = ::saveCombination,
                         savedIds = savedIds,
@@ -225,15 +222,14 @@ private fun Super11Home(
                     )
                     HomeTab.HISTORY -> HistoryScreen(
                         draws = recentDraws,
-                        statistics = statistics,
+                        statistics = recentStatistics,
                         refreshing = refreshing,
                         statusMessage = historyStatus,
                         onRefresh = { scope.launch { refreshHistory() } }
                     )
-                    HomeTab.STATISTICS -> StatisticsScreen(statistics)
                     HomeTab.SAVED -> SavedScreen(
                         combinations = saved,
-                        statistics = statistics,
+                        statistics = recentStatistics,
                         onDelete = ::removeCombination
                     )
                     HomeTab.CHECK -> CheckScreen(
