@@ -37,7 +37,6 @@ import com.example.super11.data.SavedCombination
 import com.example.super11.data.calculateStatistics
 import com.example.super11.data.checkCombinationAgainstDraws
 import com.example.super11.data.drawsAfterSavedDate
-import com.example.super11.data.visibleVerifierCombinations
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -91,8 +90,6 @@ private fun Super11Home(
             addAll(initialSaved)
         }
     }
-    var hiddenVerifierIds by remember { mutableStateOf(preferences.loadHiddenVerifierIds()) }
-    val verifier = visibleVerifierCombinations(saved, hiddenVerifierIds)
     var history by remember { mutableStateOf(preferences.loadHistory()) }
     var refreshing by remember { mutableStateOf(false) }
     var historyStatus by remember { mutableStateOf<String?>(null) }
@@ -197,27 +194,7 @@ private fun Super11Home(
     }
 
     fun removeCombination(id: String) {
-        updateSaved(saved.filter { it.id != id }) {
-            if (id in hiddenVerifierIds) {
-                hiddenVerifierIds = hiddenVerifierIds - id
-                preferences.saveHiddenVerifierIds(hiddenVerifierIds)
-            }
-        }
-    }
-
-    fun hideVerifierCombination(id: String) {
-        hiddenVerifierIds = hiddenVerifierIds + id
-        preferences.saveHiddenVerifierIds(hiddenVerifierIds)
-    }
-
-    fun hideAllVerifierCombinations() {
-        hiddenVerifierIds = hiddenVerifierIds + saved.map { it.id }.toSet()
-        preferences.saveHiddenVerifierIds(hiddenVerifierIds)
-    }
-
-    fun showAllVerifierCombinations() {
-        hiddenVerifierIds = emptySet()
-        preferences.saveHiddenVerifierIds(emptySet())
+        updateSaved(saved.filter { it.id != id })
     }
 
     val tab = HomeTab.entries.firstOrNull { it.name == selectedTab } ?: HomeTab.GENERATE
@@ -278,12 +255,8 @@ private fun Super11Home(
                         onDelete = ::removeCombination
                     )
                     HomeTab.CHECK -> CheckScreen(
-                        combinations = verifier,
-                        draws = history,
-                        hasHiddenCombinations = hiddenVerifierIds.isNotEmpty(),
-                        onHideCombination = ::hideVerifierCombination,
-                        onHideAll = ::hideAllVerifierCombinations,
-                        onShowAll = ::showAllVerifierCombinations
+                        combinations = saved,
+                        draws = history
                     )
                 }
             }

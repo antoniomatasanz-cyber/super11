@@ -12,12 +12,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,26 +32,21 @@ import com.example.super11.data.CheckResult
 import com.example.super11.data.DrawResult
 import com.example.super11.data.SavedCombination
 import com.example.super11.data.checkCombinationAgainstDraws
-import com.example.super11.data.drawsFromSavedDate
+import com.example.super11.data.drawsAfterSavedDate
 import java.util.Locale
 
 @Composable
 internal fun CheckScreen(
     combinations: List<SavedCombination>,
-    draws: List<DrawResult>,
-    hasHiddenCombinations: Boolean,
-    onHideCombination: (String) -> Unit,
-    onHideAll: () -> Unit,
-    onShowAll: () -> Unit
+    draws: List<DrawResult>
 ) {
     var selectedCombinationId by rememberSaveable { mutableStateOf<String?>(null) }
-    var showHideAllConfirmation by remember { mutableStateOf(false) }
     val selectedCombination = combinations.find { it.id == selectedCombinationId }
     val checkResults = remember(selectedCombination, draws) {
         selectedCombination?.let { combination ->
             checkCombinationAgainstDraws(
                 combination.numbers,
-                drawsFromSavedDate(draws, combination.createdAtMillis),
+                drawsAfterSavedDate(draws, combination.createdAtMillis),
                 combination.stake
             )
         } ?: emptyList()
@@ -91,20 +84,11 @@ internal fun CheckScreen(
                         ) {
                             Text("No hay combinaciones para verificar", color = Ink, fontWeight = FontWeight.Bold)
                             Text(
-                                if (hasHiddenCombinations) {
-                                    "Has ocultado todas las Guardadas. Puedes mostrarlas de nuevo."
-                                } else {
-                                    "Genera y guarda una combinación para poder verificarla."
-                                },
+                                "Genera y guarda una combinación para poder verificarla.",
                                 color = Muted,
                                 fontSize = 12.sp,
                                 lineHeight = 17.sp
                             )
-                            if (hasHiddenCombinations) {
-                                TextButton(onClick = onShowAll) {
-                                    Text("Mostrar todas", color = Forest, fontWeight = FontWeight.Bold)
-                                }
-                            }
                         }
                     }
                 }
@@ -116,37 +100,22 @@ internal fun CheckScreen(
                         colors = CardDefaults.cardColors(containerColor = Color.White),
                         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                     ) {
-                        Row(
+                        Column(
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                            verticalArrangement = Arrangement.spacedBy(3.dp)
                         ) {
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(3.dp)
-                            ) {
-                                Text(
-                                    "TUS COMBINACIONES",
-                                    color = Forest,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    fontSize = 10.sp,
-                                    letterSpacing = 0.8.sp
-                                )
-                                Text(
-                                    "Ocultar aquí no elimina de Guardadas",
-                                    color = Muted,
-                                    fontSize = 10.sp
-                                )
-                            }
-                            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                                if (hasHiddenCombinations) {
-                                    TextButton(onClick = onShowAll) {
-                                        Text("Mostrar todas", color = Forest, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                    }
-                                }
-                                TextButton(onClick = { showHideAllConfirmation = true }) {
-                                    Text("Ocultar todas", color = Forest, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                }
-                            }
+                            Text(
+                                "TUS COMBINACIONES",
+                                color = Forest,
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 10.sp,
+                                letterSpacing = 0.8.sp
+                            )
+                            Text(
+                                "Selecciona una combinación para ver sus sorteos futuros.",
+                                color = Muted,
+                                fontSize = 10.sp
+                            )
                         }
                     }
                 }
@@ -159,11 +128,7 @@ internal fun CheckScreen(
                     CombinationSelectorCard(
                         combination = combination,
                         isSelected = { selectedCombinationId == combination.id },
-                        onSelect = { selectedCombinationId = combination.id },
-                        onHide = {
-                            if (selectedCombinationId == combination.id) selectedCombinationId = null
-                            onHideCombination(combination.id)
-                        }
+                        onSelect = { selectedCombinationId = combination.id }
                     )
                 }
 
@@ -192,6 +157,16 @@ internal fun CheckScreen(
                     }
                 } else {
                     selectedCombination?.let { combination ->
+                        if (checkResults.isEmpty()) {
+                            item(key = "check_no_future_draws", contentType = "empty") {
+                                Text(
+                                    "No hay sorteos posteriores al guardado. La comprobación automática se activará cuando aparezcan.",
+                                    color = Muted,
+                                    fontSize = 12.sp,
+                                    lineHeight = 17.sp
+                                )
+                            }
+                        }
                         item(key = "check_combination_display", contentType = "combination") {
                             Card(
                                 modifier = Modifier.fillMaxWidth(),
@@ -222,7 +197,7 @@ internal fun CheckScreen(
                         item(key = "check_results_header", contentType = "results_header") {
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(
-                                    "RESULTADOS DESDE LA FECHA DE GUARDADA (${checkResults.size} sorteos)",
+                                    "SORTEOS POSTERIORES AL GUARDADO (${checkResults.size} sorteos)",
                                     color = Forest,
                                     fontWeight = FontWeight.ExtraBold,
                                     fontSize = 12.sp,
@@ -258,31 +233,6 @@ internal fun CheckScreen(
             }
         }
 
-        if (showHideAllConfirmation) {
-            AlertDialog(
-                onDismissRequest = { showHideAllConfirmation = false },
-                title = { Text("¿Ocultar todas del verificador?") },
-                text = {
-                    Text("Se ocultarán las ${combinations.size} combinaciones del verificador. No se borrarán de Guardadas.")
-                },
-                confirmButton = {
-                    TextButton(
-                        onClick = {
-                            selectedCombinationId = null
-                            onHideAll()
-                            showHideAllConfirmation = false
-                        }
-                    ) {
-                        Text("Ocultar todas", color = Forest, fontWeight = FontWeight.Bold)
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { showHideAllConfirmation = false }) {
-                        Text("Cancelar")
-                    }
-                }
-            )
-        }
     }
 }
 
@@ -290,8 +240,7 @@ internal fun CheckScreen(
 private fun CombinationSelectorCard(
     combination: SavedCombination,
     isSelected: () -> Boolean,
-    onSelect: () -> Unit,
-    onHide: () -> Unit
+    onSelect: () -> Unit
 ) {
     val selected = isSelected()
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -324,9 +273,6 @@ private fun CombinationSelectorCard(
                     fontWeight = FontWeight.Bold
                 )
             }
-        }
-        TextButton(onClick = onHide) {
-            Text("Ocultar", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }
