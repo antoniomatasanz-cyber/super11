@@ -126,6 +126,7 @@ internal fun NumberBall(
             Text(
                 caption,
                 color = Muted,
+                fontWeight = FontWeight.Bold,
                 fontSize = 7.sp,
                 maxLines = 1
             )
