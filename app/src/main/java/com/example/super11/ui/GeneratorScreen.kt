@@ -222,7 +222,7 @@ internal fun GeneratorScreen(
                     fontSize = 12.sp
                 )
                 Text(
-                    "Debajo: veces que salió; en frías, sorteos sin salir en 7 días.",
+                    "Debajo: apariciones en 7 días; en frías, sorteos en los que no apareció.",
                     color = Muted,
                     fontSize = 9.sp,
                     lineHeight = 12.sp
@@ -334,7 +334,7 @@ internal fun GeneratorScreen(
                     }
 
                     Text(
-                        "Veces que salió; en frías, sorteos sin salir en 7 días",
+                        "Apariciones en 7 días; en frías, sorteos en los que no apareció",
                         color = Muted,
                         fontSize = 9.sp
                     )

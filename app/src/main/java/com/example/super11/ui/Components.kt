@@ -34,10 +34,10 @@ internal val Lime = Color(0xFFD8F26A)
 internal val CanvasColor = Color(0xFFF4F6F0)
 internal val Ink = Color(0xFF17251D)
 internal val Muted = Color(0xFF69766D)
-internal val HotColor = Color(0xFFE5824C)
-internal val ColdColor = Color(0xFF6488C2)
-internal val NeutralBall = Color(0xFFE9EEE8)
-internal val NotDrawnBall = Color(0xFFB8C4BB)
+internal val HotColor = Color(0xFFB85C38)
+internal val ColdColor = Color(0xFF4F6F9F)
+internal val NeutralBall = Color(0xFFDDE4DC)
+internal val NotDrawnBall = Color(0xFF9EAAA2)
 
 @Composable
 internal fun BrandMark(size: Dp = 44.dp) {
@@ -167,7 +167,6 @@ internal fun TicketNumberBall(
                 fontSize = 8.sp,
                 fontWeight = FontWeight.Bold
             )
-            Text("sin salir", color = Muted, fontSize = 6.sp, maxLines = 1)
         } else {
             Text(count.toString(), color = Muted, fontSize = 8.sp, maxLines = 1)
         }
@@ -189,7 +188,7 @@ internal fun colorForNumber(number: Int, statistics: NumberStatistics): Color {
             } else {
                 0.5f
             }
-            androidx.compose.ui.graphics.lerp(NeutralBall, HotColor, fraction.coerceIn(0.25f, 1f))
+            androidx.compose.ui.graphics.lerp(NeutralBall, HotColor, fraction.coerceIn(0.45f, 1f))
         }
 
         number in statistics.coldest -> {
@@ -201,7 +200,7 @@ internal fun colorForNumber(number: Int, statistics: NumberStatistics): Color {
             } else {
                 0.5f
             }
-            androidx.compose.ui.graphics.lerp(NeutralBall, ColdColor, fraction.coerceIn(0.25f, 1f))
+            androidx.compose.ui.graphics.lerp(NeutralBall, ColdColor, fraction.coerceIn(0.45f, 1f))
         }
 
         else -> NeutralBall
